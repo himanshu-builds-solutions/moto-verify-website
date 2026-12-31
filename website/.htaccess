@@ -1,0 +1,53 @@
+# Moto Verify: rules for the web server at Hostinger. This file belongs next to index.html.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# One address for everybody: www.motoverify.in leads to motoverify.in
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# The history of the project is nobody's business
+<IfModule mod_alias.c>
+  RedirectMatch 404 "/\.git"
+</IfModule>
+
+# What kind of file is it?
+<IfModule mod_mime.c>
+  AddType text/javascript .js
+  AddType image/svg+xml .svg
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+  AddType application/manifest+json .webmanifest
+  AddType application/octet-stream .bin
+  AddCharset utf-8 .html .css .js .txt .xml .webmanifest
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Safety: only files of this website run here, and it talks only to the booking server
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://zbzzabvrgczvjwyjysas.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+
+  # Speed: how long may a browser keep a file without asking again?
+  # Pages, styles, scripts, prices: ask every time, so a change is there at once
+  <FilesMatch "\.(html|css|js|txt|xml|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Icons and simple pictures: a day
+  <FilesMatch "\.(svg|png|jpg|ico|webp)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  # Fonts, and pictures with a code in the name: a year. The code changes with the picture.
+  <FilesMatch "(\.woff2|\.[0-9a-f]{8}\.(bin|webp))$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

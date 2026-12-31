@@ -1,0 +1,14 @@
+{
+  "name": "Moto Verify",
+  "short_name": "Moto Verify",
+  "description": "We check your new car before delivery",
+  "lang": "en-IN",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0B1F4D",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

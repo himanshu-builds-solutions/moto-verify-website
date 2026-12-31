@@ -1,0 +1,11 @@
+THINGS MADE BY OTHERS IN THIS WEBSITE
+
+The car: "Luxury SUV" by vinish.dev, https://vinish.dev/free-3d-models/
+Licence: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Changed by us: new colour, no brand marks, opened doors, own light, own pictures.
+The licence asks for the credit line at the bottom of the page. Please leave it there.
+
+The icons: Material Symbols by Google, https://fonts.google.com/icons
+Licence: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+The letters: Inter. Its licence is in fonts/OFL.txt

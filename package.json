@@ -1,0 +1,14 @@
+{
+  "name": "moto-verify-website",
+  "description": "The website of Moto Verify",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node tests/files.mjs && node tests/visit.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

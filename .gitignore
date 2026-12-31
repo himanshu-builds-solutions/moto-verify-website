@@ -1,0 +1,39 @@
+# Moto Verify website: what stays on this computer and never goes to GitHub.
+# The project on GitHub is public, so everybody can read what isn't listed here.
+
+# Leftovers of the computer
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# Settings of your own editor
+.vscode/
+.idea/
+*.swp
+
+# Can be made again at any time
+node_modules/
+*.log
+moto-verify-upload.zip
+
+# A second copy of the pictures (14 MB), only for opening the page with a double-click
+local-preview/
+
+# Only for other hosting companies
+website/_headers
+
+# Our own guide and helpers
+GUIDE.md
+make-zip.sh
+set-address.sh
+server/switch-on.sh
+tools/pack.sh
+tools/publish.sh
+
+# Passwords and keys
+.env
+.env.*
+*.pem
+*.key
+supabase/
