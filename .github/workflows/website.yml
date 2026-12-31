@@ -10,7 +10,7 @@ name: Website
 
 on:
   push:
-    branches: [him-build-sols, stage, main]
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
