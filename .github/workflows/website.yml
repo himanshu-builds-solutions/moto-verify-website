@@ -1,0 +1,58 @@
+# Moto Verify: checks every push.
+#
+#   him-build-sols   our work              ->  check
+#   stage            the test website      ->  check, then look at https://stage.motoverify.in
+#   main             the real website      ->  check, then look at https://motoverify.in
+#
+# Hostinger puts the branches "stage" and "main" online by itself. The rules of this
+# repository let nothing into them that hasn't passed the check.
+name: Website
+
+on:
+  push:
+    branches: [him-build-sols, stage, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: # only the newest push of a branch counts
+  group: website-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Look through the files
+        run: node tests/files.mjs
+      - name: Visit the website as a phone and as a laptop
+        run: node tests/visit.mjs
+
+  online:
+    name: Is it online?
+    needs: check
+    if: github.ref_name == 'stage' || github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Compare the website on the internet with this version
+        run: node tests/online.mjs "$ADDRESS"
+        env:
+          ADDRESS: ${{ github.ref_name == 'main' && 'https://motoverify.in' || 'https://stage.motoverify.in' }}
