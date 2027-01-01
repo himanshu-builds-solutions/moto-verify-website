@@ -1,7 +1,7 @@
 {
   "name": "Moto Verify",
   "short_name": "Moto Verify",
-  "description": "We check your new car before delivery",
+  "description": "New-car PDI and used-car reports in Delhi NCR",
   "lang": "en-IN",
   "start_url": "./",
   "display": "browser",

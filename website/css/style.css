@@ -46,7 +46,7 @@ a, button, summary, label, input { -webkit-tap-highlight-color: transparent; tou
 .pg { overflow-x: clip; background: #fff; color: var(--mut); font: 450 18px/1.58 Inter, Roboto, "Segoe UI", sans-serif; font-optical-sizing: auto; -webkit-font-smoothing: antialiased }
 .wrap { width: min(var(--wide), 100% - 2 * var(--side)); margin-inline: auto }
 h1, h2, h3 { color: var(--ink); font-weight: 800; letter-spacing: -.035em; text-wrap: balance }
-:is(h1, h2, .stop h3, .top1 strong, .cost b, .count b, .fix b, .score b) { font-variation-settings: "opsz" 32 } /* the shapes that Inter has for big letters */
+:is(h1, h2, .stop h3, .top1 strong, .count b, .fix b, .score b) { font-variation-settings: "opsz" 32 } /* the shapes that Inter has for big letters */
 h1 { font-size: clamp(40px, 4.7vw, 70px); line-height: 1.02 }
 h2 { font-size: clamp(32px, 3.7vw, 54px); line-height: 1.06 }
 h3 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02em }
@@ -210,6 +210,11 @@ h3 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02e
 .chips3 li { display: flex; align-items: center; gap: 8px; padding: 8px 15px 8px 11px; border-radius: 99px; background: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 1px rgba(203, 213, 225, .8) }
 .chips3 .i { width: 20px; height: 20px; color: var(--blue) }
 
+.also { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; padding: 4px 0; color: var(--ink); font-size: 17px; line-height: 1.35; text-decoration: none }
+.also b { color: var(--blue); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px }
+.also .i { width: 20px; height: 20px; color: var(--blue); transition: transform .2s }
+.also:hover .i { transform: translateX(4px) }
+
 .mark { overflow: visible; opacity: 0; pointer-events: none }
 .scene[data-now="open"] .mark { opacity: 1 }
 .lines { opacity: var(--g, 0) }
@@ -231,6 +236,13 @@ h3 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02e
 @media (min-width: 1001px) and (max-width: 1300px) {
   .words .say > p { max-width: calc(36.5vw - var(--edge)); font-size: 18px }
   .words .btn.big { padding: 0 19px; font-size: 17px }
+}
+@media (min-width: 1301px) and (max-aspect-ratio: 31/20) {
+  .words .say > p { max-width: calc(36vw - var(--edge)) }
+}
+/* very wide screens: the words, and the bar above them, start further left, so that nothing stands on the satin */
+@media (min-width: 3000px) {
+  .bar, .words { --wide: 58vw; --edge: 21vw }
 }
 @media (min-width: 1001px) and (max-height: 700px) {
   .words .say > p { margin-top: 13px; font-size: 18px }
@@ -265,8 +277,12 @@ h3 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02e
   .words .go { flex-wrap: nowrap; margin-top: 10px }
   .words .btn.big { min-height: 40px; padding: 0 12px; font-size: 14.5px }
   .words .chips3 { display: none }
+  .words .also { gap: 5px; margin-top: 8px; font-size: 14.5px }
   .pull { left: 64%; bottom: 8px; height: 38px; font-size: 14.5px }
   .js:not(.calm) .open { height: calc(520 * var(--vh)) }
+}
+@media (min-width: 480px) and (max-height: 400px) and (min-aspect-ratio: 1001/1000) {
+  .words .also { display: none }
 }
 @media (min-width: 480px) and (max-height: 310px) and (min-aspect-ratio: 1001/1000) {
   .words .what { display: none }
@@ -288,20 +304,32 @@ h3 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02e
   .pull { right: 78px }
   .pull .i:first-child { display: none }
 }
+@media (min-width: 480px) and (max-height: 330px) and (min-aspect-ratio: 1001/1000) {
+  .words .say > p { margin-top: 5px; font-size: 13.5px; line-height: 1.3 }
+  .words .go { margin-top: 7px }
+  .words .btn.big { min-height: 36px }
+}
 /* windows that are higher than wide: the words above, the car below */
 @media (max-width: 479px), (max-width: 1000px) and (max-aspect-ratio: 1/1), (min-width: 1001px) and (max-aspect-ratio: 13/10) {
-  .scene { --room: 500px; --pw: clamp(100vw, (100 * var(--vh) - var(--room)) * 2.55, 156vw); --l: calc(100vw - var(--pw)); --t: auto; --z: .24; background: linear-gradient(180deg, var(--sky) 0, var(--sky) 62%, #fff 92%) }
+  .scene { --room: 560px; --pw: clamp(100vw, (100 * var(--vh) - var(--room)) * 2.55, 156vw); --l: calc(100vw - var(--pw)); --t: auto; --z: .24; background: linear-gradient(180deg, var(--sky) 0, var(--sky) 62%, #fff 92%) }
   .scene::after { height: 12% }
   .view { bottom: 0 }
   .under { -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent) }
   .over { z-index: 0; -webkit-mask-image: linear-gradient(transparent, #000 17%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 17%, #000 80%, transparent) }
   .words { inset: 0 var(--edge) auto; align-items: start; padding-top: calc(var(--bar) + 20px) }
   .words .say { width: 100%; max-width: 680px }
+  .words [data-one] { max-width: 740px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px }
+  .words [data-one] > :is(h1, p, .go) { flex: 0 0 100% }
+  .words [data-one] h1 { max-width: 680px }
+  .words .also { margin-top: 26px; font-size: 16px }
   .words :is(h1, h2) { font-size: clamp(33px, min(7.2vw, 6.4 * var(--vh)), 64px) }
   .words .say > p { max-width: 30em }
 }
+@media (min-width: 761px) and (max-width: 1000px) and (max-height: 860px) and (max-aspect-ratio: 1/1), (min-width: 1001px) and (max-height: 1100px) and (max-aspect-ratio: 13/10) {
+  .words .chips3 { display: none }
+}
 @media (max-width: 479px), (max-width: 760px) and (max-aspect-ratio: 1/1) {
-  .scene { --room: clamp(360px, 52vw, 400px); --z: .3 }
+  .scene { --room: 545px; --z: .3 }
   .js:not(.calm) .open { height: calc(370 * var(--vh)) }
   .words { padding-top: calc(var(--bar) + 14px) }
   .words .what { margin-bottom: 8px; font-size: clamp(16px, 2.3 * var(--vh), 18px) }
@@ -313,19 +341,34 @@ h3 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02e
   .chips3 { gap: 7px; margin-top: 16px; font-size: 14.5px }
   .chips3 li { gap: 6px; padding: 6px 12px 6px 9px }
   .chips3 .i { width: 18px; height: 18px }
+  .words [data-one] { display: block }
+  .words .also { gap: 6px; margin-top: 12px; font-size: 15.5px }
   .got { gap: 11px }
   .got .i { width: 40px; height: 40px; padding: 9px; border-radius: 12px }
   .pull { bottom: max(14px, env(safe-area-inset-bottom)); height: 46px; padding: 0 11px 0 14px; font-size: 16px }
 }
+@media (min-width: 520px) and (max-width: 760px) and (max-aspect-ratio: 1/1) {
+  .scene { --room: 470px }
+}
 @media (max-width: 479px) and (max-height: 760px), (max-width: 760px) and (max-height: 760px) and (max-aspect-ratio: 1/1) {
+  .scene { --room: 466px }
   .words .chips3 { display: none }
 }
+@media (max-width: 400px) and (max-height: 760px) {
+  .scene { --room: 452px }
+}
+@media (min-width: 480px) and (max-width: 760px) and (max-height: 760px) and (max-aspect-ratio: 1/1) {
+  .scene { --room: 410px }
+}
 @media (max-width: 479px) and (max-height: 640px), (max-width: 760px) and (max-height: 640px) and (max-aspect-ratio: 1/1) {
-  .scene { min-height: 500px }
+  .scene { --room: 410px; min-height: 500px }
   .words { padding-top: calc(var(--bar) + 4px) }
   .words .what { margin-bottom: 4px; font-size: 15px }
   .words .say > p { font-size: 15.5px; line-height: 1.4 }
   .words .btn { min-height: 48px }
+}
+@media (max-width: 479px) and (max-height: 550px), (max-width: 760px) and (max-height: 550px) and (max-aspect-ratio: 1/1) {
+  .words .also { display: none }
 }
 @media (max-width: 479px) and (max-height: 520px), (max-width: 760px) and (max-height: 520px) and (max-aspect-ratio: 1/1) {
   .scene { --pw: 112vw; min-height: 420px }
@@ -334,6 +377,9 @@ h3 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02e
   .words .go { margin-top: 10px }
   .words .btn { min-height: 44px }
 }
+@media (min-width: 420px) and (max-width: 479px) and (max-height: 520px), (min-width: 420px) and (max-width: 760px) and (max-height: 520px) and (max-aspect-ratio: 1/1) {
+  .scene { --pw: 100vw }
+}
 @media (max-width: 400px) {
   .go { gap: 8px }
   .go .btn { gap: 7px; padding: 0 8px; font-size: 16px }
@@ -341,6 +387,7 @@ h3 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02e
 }
 @media (max-width: 352px) {
   .words .btn .i { display: none }
+  .words .also { font-size: 14.5px }
   .go .btn { padding: 0 4px; font-size: 14.5px }
 }
 @media (max-width: 300px) {
@@ -359,7 +406,7 @@ h3 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02e
   .bared .wrap { margin-top: -20px }
 }
 
-/* ================================================== booking and price */
+/* ================================================== the request: a form on the left, what has been chosen on the right */
 .book { position: relative; z-index: 6; margin-top: -96px }
 .bared + .book { margin-top: 0 }
 .desk { position: relative; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; padding: 14px; border-radius: 34px; background: #fff; box-shadow: var(--high), 0 0 0 1px rgba(226, 232, 240, .7); scroll-margin-bottom: 14px }
@@ -370,6 +417,17 @@ h3 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02e
 .step { animation: slide .45s cubic-bezier(.2, .8, .2, 1) both }
 @keyframes slide { from { opacity: 0; transform: translateX(26px) } }
 .step h2 { margin-bottom: 22px; font-size: 34px; letter-spacing: -.03em; outline: none }
+.kinds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 22px }
+.kinds button { display: flex; align-items: center; gap: 14px; padding: 13px 16px 14px 13px; border-radius: 20px; background: #F8FAFC; text-align: left; box-shadow: inset 0 0 0 1.5px var(--line); transition: background .2s, box-shadow .2s }
+.kinds .i { width: 52px; height: 52px; padding: 13px; border-radius: 15px; background: #fff; color: var(--mut); box-shadow: inset 0 0 0 1px var(--line); transition: background .2s, color .2s }
+.kinds b { display: block; color: var(--ink); font-size: 18.5px; font-weight: 700; line-height: 1.25; letter-spacing: -.015em }
+.kinds small { display: block; margin-top: 2px; font-size: 15.5px; line-height: 1.3 }
+.kinds button:hover { box-shadow: inset 0 0 0 1.5px var(--line2) }
+.kinds button[data-on="true"] { background: var(--soft); box-shadow: inset 0 0 0 2.5px var(--blue) }
+.kinds button[data-on="true"] .i { background: var(--blue); color: #fff; box-shadow: none }
+.kinds [data-to="service:used"][data-on="true"] { background: #FFF4D6; box-shadow: inset 0 0 0 2.5px var(--amb) }
+.kinds [data-to="service:used"][data-on="true"] .i { background: var(--amb); color: #2B1900 }
+.kinds [data-to="service:used"][data-on="true"] small { color: #6B4A12 }
 .two2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px }
 .f { position: relative; min-width: 0; margin-bottom: 20px }
 .pick, .in { display: flex; align-items: center; gap: 10px; width: 100%; height: 58px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 14px; background: #F8FAFC; color: var(--mut); font-size: 18px; font-weight: 500; text-align: left; transition: border-color .2s, background .2s, box-shadow .2s }
@@ -384,6 +442,13 @@ h3 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02e
 .in input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; outline: none }
 input.in { -webkit-appearance: none; appearance: none }
 .in[data-bad="true"] { border-color: var(--bad) }
+.sel { position: relative; padding: 0; color: var(--mut) }
+.sel select { -webkit-appearance: none; appearance: none; width: 100%; height: 100%; padding: 0 44px 0 14px; border: 0; border-radius: 13px; background: none; color: inherit; font: inherit; cursor: pointer; outline: none }
+.sel select option { color: var(--ink); background: #fff }
+.sel .i { position: absolute; right: 14px; pointer-events: none }
+.sel[data-set="true"] { color: var(--ink); font-weight: 650 }
+.yes { display: flex; gap: 13px; align-items: flex-start; margin-top: 12px; padding: 13px 16px 14px 14px; border-radius: 16px; background: #FFF4D6; color: #3D2B08; font-size: 16.5px; font-weight: 550; line-height: 1.4; cursor: pointer }
+.yes input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--blue); cursor: pointer }
 .menu { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 8px); padding: 10px; border-radius: 20px; background: #fff; box-shadow: var(--high), 0 0 0 1px var(--line); animation: pop .22s cubic-bezier(.2, .9, .3, 1.2) both; transform-origin: 50% 0; scroll-margin: 20px 0 }
 .find { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 12px; border-radius: 13px; background: var(--bg) }
 .find:focus-within { box-shadow: inset 0 0 0 2px var(--blue) }
@@ -398,7 +463,6 @@ input.in { -webkit-appearance: none; appearance: none }
 .two2 .pills { gap: 7px }
 .two2 .pills button { padding: 0 14px }
 .pills button:not(:disabled):hover { box-shadow: inset 0 0 0 1.5px var(--blue) }
-.pills button[data-hint="true"] { color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue) }
 .pills button[data-on="true"] { background: var(--blue); color: #fff; box-shadow: 0 6px 16px rgba(29, 78, 216, .3) }
 .pills button:disabled { opacity: .45; cursor: default }
 .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px }
@@ -417,6 +481,8 @@ input.in { -webkit-appearance: none; appearance: none }
 .done h2 { margin-bottom: 0 }
 .done p { max-width: 34em; margin-top: 10px; font-size: 19px }
 .done p b { color: var(--ink); font-weight: 650 }
+.done .pay { display: flex; gap: 10px; align-items: center; margin-top: 16px; color: var(--ink); font-size: 17.5px; font-weight: 600 }
+.done .pay .i { color: var(--blue) }
 .done .ref { width: fit-content; margin-top: 18px; padding: 11px 18px; border-radius: 14px; background: var(--good2); color: #0F5C2D; font-size: 17px }
 .done .ref b { color: inherit; font-weight: 800; letter-spacing: .03em; white-space: nowrap }
 .done .feet { flex-wrap: wrap; margin-top: 22px }
@@ -434,14 +500,24 @@ input.in { -webkit-appearance: none; appearance: none }
 .tile { display: grid; flex: none; place-items: center; width: 58px; height: 58px; border-radius: 17px; background: rgba(255, 255, 255, .13); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22) }
 .tile .i { width: 32px; height: 32px }
 .pass dl { display: grid; flex: 1; grid-template-columns: 1fr 1fr; gap: 16px 18px; align-content: space-evenly; margin: 20px 0 }
+.sure { display: grid; gap: 11px; margin: 0 0 24px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .16); color: #E3EAFB; font-size: 16.5px; font-weight: 550 }
+.sure li { display: flex; align-items: center; gap: 11px }
+.sure .i { width: 21px; height: 21px; color: #FFC44D }
 .pass dt { color: #C5D2F3; font-size: 15px }
 .pass dd { min-height: 1.3em; font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -.015em }
 .pass dd[data-new="true"] { animation: in .5s cubic-bezier(.2, .9, .2, 1) both }
 @keyframes in { from { opacity: 0; transform: translateY(12px) } }
-.cost { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 104px; margin-top: auto; padding: 14px 22px; overflow: hidden; border-radius: 20px; background: #fff; color: var(--ink); scroll-margin: 14px 0 }
-.cost p { color: var(--mut); font-weight: 600 }
-.cost b { font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums }
-.cost[data-known="false"] > :is(p, b) { visibility: hidden }
+.quote { position: relative; display: flex; align-items: center; gap: 15px; min-height: 104px; margin-top: auto; padding: 14px 20px 15px; overflow: hidden; border-radius: 20px; background: #fff; color: var(--mut); scroll-margin: 14px 0 }
+.quote p { min-width: 0 }
+.quote b { display: block; color: var(--ink); font-size: 18.5px; font-weight: 700; line-height: 1.25; letter-spacing: -.02em }
+.quote small { display: block; margin-top: 2px; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere }
+.quote[data-known="false"] > :is(p, .talking) { visibility: hidden }
+.talking { display: flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: 66px; height: 48px; border-radius: 24px 24px 24px 7px; background: #DDF6E6 }
+.talking i { width: 9px; height: 9px; border-radius: 50%; background: #15803D; opacity: .55 }
+.js:not(.calm) .quote[data-known="true"] .talking i { animation: talk 1.3s var(--w, 0s) ease-in-out infinite }
+.talking i:nth-child(2) { --w: .16s }
+.talking i:nth-child(3) { --w: .32s }
+@keyframes talk { 0%, 60%, 100% { transform: none; opacity: .45 } 28% { transform: translateY(-6px); opacity: 1 } }
 .cover { position: absolute; z-index: 2; inset: -2px; display: grid; place-items: center; background: linear-gradient(100deg, #0B3BC4, #1D5CF0 30%, #0A35B4 55%, #2563EB 80%, #0B3BC4); transform-origin: 88% -60%; transition: transform 1.05s cubic-bezier(.6, -.12, .25, 1) }
 .cover img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover }
 .cover span { position: relative; padding: 8px 15px; border-radius: 99px; background: rgba(11, 31, 77, .8); color: #fff; font-size: 15.5px; font-weight: 650; line-height: 1.3; text-align: center; transition: opacity .2s }
@@ -452,7 +528,7 @@ input.in { -webkit-appearance: none; appearance: none }
 
 @media (max-width: 1140px) {
   .desk { grid-template-columns: minmax(0, 1fr) }
-  .pass { order: -1 }
+  .sure { display: none }
   .pass dl { grid-template-columns: repeat(4, 1fr) }
 }
 @media (min-width: 761px) and (max-height: 760px) {
@@ -489,8 +565,15 @@ input.in { -webkit-appearance: none; appearance: none }
   .pass dl { grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 16px 0 }
   .pass dt { font-size: 14px }
   .pass dd { font-size: 17px }
-  .cost { min-height: 84px; padding: 10px 18px }
-  .cost b { font-size: 36px }
+  .quote { gap: 12px; min-height: 88px; padding: 11px 16px 12px }
+  .quote b { font-size: 17.5px }
+  .quote small { font-size: 15.5px }
+  .talking { width: 58px; height: 43px }
+  .kinds { gap: 9px; margin-bottom: 18px }
+  .kinds button { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 12px 13px; border-radius: 19px }
+  .kinds .i { width: 44px; height: 44px; padding: 10px; border-radius: 13px }
+  .kinds b { font-size: 17px }
+  .kinds small { font-size: 15px }
 }
 @media (max-width: 380px) {
   .feet { gap: 8px }
@@ -508,7 +591,9 @@ input.in { -webkit-appearance: none; appearance: none }
   .feet .btn { padding: 0 6px; font-size: 14px }
   .pick, .in { gap: 7px; padding: 0 9px; font-size: 16px }
   .cover span { font-size: 14px }
-  .cost b { font-size: 31px }
+  .quote { gap: 9px; padding-inline: 11px }
+  .quote b { font-size: 16px }
+  .kinds { grid-template-columns: minmax(0, 1fr) }
 }
 
 /* ================================================== why a check: the road from the factory */
@@ -832,7 +917,7 @@ input.in { -webkit-appearance: none; appearance: none }
 .score svg { width: 100%; height: 100%; transform: rotate(-90deg) }
 .score circle { fill: none; stroke: rgba(255, 255, 255, .17); stroke-width: 9 }
 .score .v { stroke: #FFB81C; stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray 1.8s cubic-bezier(.2, .8, .2, 1) }
-[data-live="true"] .score .v { stroke-dasharray: 98 100 }
+[data-live="true"] .score .v { stroke-dasharray: var(--s, 98) 100 }
 .score .d b { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 38px; font-weight: 800; letter-spacing: -.05em }
 .score > span:last-child { text-wrap: balance }
 .score strong { display: block; color: #FFC44D; font-size: 21px; font-weight: 800; letter-spacing: -.02em }
@@ -871,6 +956,26 @@ input.in { -webkit-appearance: none; appearance: none }
 @media (max-width: 352px) {
   .sheet { padding-inline: 14px }
   .phone { width: 100%; max-width: 300px }
+}
+
+/* ================================================== the other service: a report for the old car */
+.old { padding-top: 112px }
+.lot { position: relative; display: grid; align-items: center; min-height: min(560px, 44vw); overflow: hidden; isolation: isolate; border-radius: 40px; background: #F4CD99 }
+.lot img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 100% 100% }
+.lot > div { width: 44%; padding: 40px 0 72px 64px }
+.lot p { max-width: 24em; margin-top: 16px; color: #33270F; font-size: 20px }
+
+@media (max-width: 1140px) {
+  .lot > div { width: 48%; padding: 32px 0 48px 44px }
+  .lot p { font-size: 18.5px }
+}
+@media (max-width: 760px) {
+  .old { padding-top: 78px }
+  .lot { align-items: start; min-height: 0; margin-inline: -8px; padding-bottom: 66vw; border-radius: 32px }
+  .lot img { top: auto; height: 96vw; object-position: 50% 100%; -webkit-mask-image: linear-gradient(transparent, #000 90px); mask-image: linear-gradient(transparent, #000 90px) }
+  .lot > div { width: auto; padding: 38px 24px 0 }
+  .lot p { margin-top: 10px; font-size: 17.5px }
+  .lot .go { margin-top: 20px }
 }
 
 /* ================================================== what you get */
@@ -1040,7 +1145,7 @@ html.calm { scroll-behavior: auto }
 .nojs { display: none }
 html:not(.js) .nojs { display: block }
 html:not(.js) :is(.mover, .run, .lens, .lead, .num) { display: none }
-html:not(.js) .score .v { stroke-dasharray: 98 100 }
+html:not(.js) .score .v { stroke-dasharray: var(--s, 98) 100 }
 html:not(.js) .bars i::after { width: var(--v) }
 :is(.calm, html:not(.js)) .card img { filter: none }
 :is(.calm, html:not(.js)) .row { width: auto; padding-inline: 24px; overflow-x: auto }

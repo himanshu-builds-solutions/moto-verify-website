@@ -2,8 +2,8 @@
 //
 //   node tests/files.mjs
 //
-// It finds: a missing picture, style or script; a mistake in config.js; a price or a city that differs between
-// the website and the booking server; a page that Google can't read well; and an email address or a key that
+// It finds: a missing picture, style or script; a mistake in config.js; a choice in the form that the booking
+// server doesn't know; a page that Google can't read well; and an email address or a key that
 // must never be on a website.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,6 +20,7 @@ const check = (ok, message) => { if (!ok) wrong.push(message); };
 /* ---------- is every file there? */
 const need = (from, f) => check(all.includes(path.posix.normalize(f)), `${from} needs "${f}", but this file isn't there.`);
 ['index.html', 'privacy.html', '404.html', '.htaccess', 'config.js', 'robots.txt', 'sitemap.xml', 'img/share.jpg'].forEach((f) => need('The website', f));
+all.filter((f) => f.includes(' ')).forEach((f) => check(false, `"${f}" has a space in its name. Perhaps iCloud or Finder made a second copy of another file: delete it.`));
 const pages = all.filter((f) => f.endsWith('.html')), idsOf = (html) => [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 pages.forEach((page) => {
   const html = read(page), ids = idsOf(html);
@@ -60,19 +61,19 @@ pages.filter((p) => p !== '404.html').forEach((page) => {
 /* ---------- the settings, and are they the same as on the booking server? */
 const window = {};
 try { vm.runInNewContext(read('config.js'), { window }); } catch (e) { check(false, `config.js can't be read: ${e.message}`); }
-const c = window.MV_CONFIG || {}, whole = (n) => Number.isInteger(n) && n > 0;
+const c = window.MV_CONFIG || {};
 check(/^91[6-9]\d{9}$/.test(c.whatsapp || ''), 'config.js: "whatsapp" has to be 91 and ten digits, nothing else.');
-check(whole(c.standardPrice) && whole(c.premiumPrice), 'config.js: the prices have to be whole numbers, without a comma.');
-check(Array.isArray(c.premiumBrands) && c.premiumBrands.length > 0, 'config.js: "premiumBrands" is empty.');
+check(typeof c.answer === 'string', 'config.js: "answer" has to be a text in quotes. Empty quotes are fine.');
 check(!c.server || /^https:\/\//.test(c.server), 'config.js: "server" has to start with https://');
 if (c.server) check(read('.htaccess').includes(new URL(c.server).origin), 'The booking server in config.js is not allowed in website/.htaccess (connect-src).');
 pages.forEach((p) => [...read(p).matchAll(/wa\.me\/(\d+)/g)].forEach((m) => check(m[1] === c.whatsapp, `${p} has another WhatsApp number (${m[1]}) than config.js.`)));
 const server = path.join(top, 'server/functions/website-request/index.ts');
 if (fs.existsSync(server)) {
-  const code = fs.readFileSync(server, 'utf8'), value = (name) => { const m = code.match(new RegExp(`const ${name}[^=]*= (\\[[^\\]]*\\]|\\d+);`)); return m && vm.runInNewContext(m[1]); }, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  check(value('STANDARD_PRICE') === c.standardPrice && value('PREMIUM_PRICE') === c.premiumPrice, 'The prices in config.js and on the booking server (server/functions/website-request/index.ts) are different.');
-  check(same(value('PREMIUM_BRANDS'), c.premiumBrands), 'The premium brands in config.js and on the booking server are different.');
-  check(same(value('CITIES'), [...read('index.html').matchAll(/data-to="city:([^"]+)"/g)].map((m) => m[1])), 'The cities on the website and on the booking server are different.');
+  const code = fs.readFileSync(server, 'utf8'), list = (name) => { const m = code.match(new RegExp(`const ${name} = (\\[[^\\]]*\\]);`)); return m ? [...vm.runInNewContext(m[1])] : []; };
+  pages.filter((p) => read(p).includes('data-book')).forEach((page) => [['type', 'CAR_TYPES'], ['city', 'CITIES'], ['time', 'TIMES'], ['soon', 'ARRIVES']].forEach(([kind, name]) => {
+    const here = [...read(page).matchAll(new RegExp(`data-to="${kind}:([^"]+)"`, 'g'))].map((m) => m[1]);
+    check(here.length && here.join() === list(name).join(), `${page}: the choices for "${kind}" (${here.join(', ')}) are not the same as on the booking server (${name} in server/functions/website-request/index.ts).`);
+  }));
 }
 
 /* ---------- what must never be on a website */

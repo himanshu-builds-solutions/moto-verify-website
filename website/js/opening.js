@@ -48,9 +48,9 @@ MV.part(() => {
   });
   if (!mouse.matches) $('[data-look]').textContent = 'There is one scratch on this car. Slide a finger across it to move the light, and find it.';
   [one, two].forEach((b) => $$('h1,h2,p:not(.got)', b).forEach(cut));
-  const parts = (el) => $$('.w,.btn,.chips3 li', el).map((e) => ({ e, at: 0, k: -1, tap: e.className !== 'w' })), U1 = parts(one), U2 = parts(two);
+  const parts = (el) => $$('.w,.btn,.chips3 li,.also', el).map((e) => ({ e, at: 0, k: -1, tap: e.className !== 'w' })), U1 = parts(one), U2 = parts(two);
   const spot = (el) => { let a = el.offsetWidth / 2, b = el.offsetHeight / 2; for (let q = el; q && q !== scene; q = q.offsetParent) { a += q.offsetLeft; b += q.offsetTop; } return [a, b]; };
-  const go1 = $('.go', one), go2 = $('.go', two), got = $('[data-got]');
+  const go1 = $$('.go,.also', one), go2 = $$('.go', two), got = $('[data-got]');
   let last1 = 0, first2 = n, gotK = -1, shut1 = null, shut2 = null;
   const plan = () => { // when the satin reaches a word, and when it has passed it
     const v = film.parentElement, w = v.offsetWidth, h = v.offsetHeight, l = v.offsetLeft, t = v.offsetTop, wide = getComputedStyle(v).zIndex === '2';
@@ -77,8 +77,8 @@ MV.part(() => {
     const k = clamp((f - n + 8) / 5); // the answer about the scratch goes with the other words when the visitor scrolls back
     if (k !== gotK) { gotK = k; got.style.opacity = k; got.style.visibility = k ? '' : 'hidden'; }
     const a = f > last1 + 2, b = f < first2 + 1; // the words stay readable for screen readers, only the buttons go
-    if (a !== shut1) { shut1 = a; go1.inert = a; one.style.pointerEvents = a ? 'none' : ''; }
-    if (b !== shut2) { shut2 = b; go2.inert = b; two.style.pointerEvents = b ? 'none' : ''; }
+    if (a !== shut1) { shut1 = a; go1.forEach((e) => { e.inert = a; }); one.style.pointerEvents = a ? 'none' : ''; }
+    if (b !== shut2) { shut2 = b; go2.forEach((e) => { e.inert = b; }); two.style.pointerEvents = b ? 'none' : ''; }
   };
 
   /* ================================================== the satin */

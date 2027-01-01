@@ -16,7 +16,7 @@
   }
 
   // Should a part of the page not arrive or not work, the page takes its plain form: everything stands still
-  // and can be read, and the form offers WhatsApp. The start page has four parts, a guide has one (data-parts).
+  // and can be read, and the form offers WhatsApp. The start page has four parts, the page for used cars two, a guide one (data-parts).
   var need = Number(document.documentElement.getAttribute('data-parts') || 4);
   window.addEventListener('load', function () {
     if (need && (!window.MV || window.MV.parts !== need)) document.documentElement.className = '';
