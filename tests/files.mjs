@@ -3,7 +3,8 @@
 //   node tests/files.mjs
 //
 // It finds: a missing picture, style or script; a mistake in config.js; a price or a city that differs between
-// the website and the booking server; and an email address or a key that must never be on a website.
+// the website and the booking server; a page that Google can't read well; and an email address or a key that
+// must never be on a website.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -19,14 +20,14 @@ const check = (ok, message) => { if (!ok) wrong.push(message); };
 /* ---------- is every file there? */
 const need = (from, f) => check(all.includes(path.posix.normalize(f)), `${from} needs "${f}", but this file isn't there.`);
 ['index.html', 'privacy.html', '404.html', '.htaccess', 'config.js', 'robots.txt', 'sitemap.xml', 'img/share.jpg'].forEach((f) => need('The website', f));
-const pages = all.filter((f) => f.endsWith('.html'));
+const pages = all.filter((f) => f.endsWith('.html')), idsOf = (html) => [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 pages.forEach((page) => {
-  const html = read(page), ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  const html = read(page), ids = idsOf(html);
   [...html.matchAll(/(?:src|href)="([^"]*)"/g)].map((m) => m[1]).forEach((u) => {
     if (/^(https?:|data:)/.test(u) || u === '/') return;
-    const [file, id] = u.split('#');
+    const [to, id] = u.split('#'), file = to === './' ? 'index.html' : to; // "./" is the start page
     if (file) need(page, file);
-    else check(ids.includes(id), `${page} has a link to "#${id}", but there is no such place on the page.`);
+    if (id && (!file || pages.includes(file))) check((file ? idsOf(read(file)) : ids).includes(id), `${page} has a link to "${u}", but there is no such place on ${file || 'the page'}.`);
   });
   ids.filter((id, i) => ids.indexOf(id) !== i).forEach((id) => check(false, `${page} uses the id "${id}" twice.`));
   [...html.matchAll(/<img\b[^>]*>/g)].filter((m) => !/\salt=/.test(m[0])).forEach((m) => check(false, `${page}: this picture has no description (alt): ${m[0].slice(0, 90)}`));
@@ -36,6 +37,25 @@ all.filter((f) => f.endsWith('.js')).forEach((js) => {
   [...read(js).matchAll(/["'](img\/[^"']+\.\w+)["']/g)].forEach((m) => need(js, m[1]));
   try { execFileSync(process.execPath, ['--check', path.join(site, js)], { stdio: 'pipe' }); } catch (e) { check(false, `${js} has a mistake in it: ${String(e.stderr).split('\n').slice(0, 5).join(' ')}`); }
 });
+
+/* ---------- can Google read every page well? */
+const list = read('sitemap.xml'), address = (read('index.html').match(/<link rel="canonical" href="(https:\/\/[^"\/]+)\/">/) || [])[1], seen = {};
+check(address, 'index.html does not name its own address (link rel="canonical").');
+check(read('robots.txt').includes(`Sitemap: ${address}/sitemap.xml`), 'robots.txt does not name the sitemap.');
+pages.filter((p) => p !== '404.html').forEach((page) => {
+  const html = read(page), one = (r) => (html.match(r) || [])[1] || '', name = page === 'index.html' ? '' : page;
+  const title = one(/<title>([^<]*)<\/title>/), words = one(/<meta name="description" content="([^"]*)">/);
+  check(title.length >= 10 && title.length <= 65, `${page}: the title has ${title.length} letters. Google shows about 60 of them.`);
+  check(words.length >= 50 && words.length <= 165, `${page}: the description has ${words.length} letters. Good are 50 to 165.`);
+  [title, words].forEach((t) => { check(!seen[t], `${page} and ${seen[t]} have the same title or description: "${t.slice(0, 50)}"`); seen[t] = page; });
+  check((html.match(/<h1[\s>]/g) || []).length === 1, `${page} needs exactly one main heading (h1).`);
+  check(html.includes(`<link rel="canonical" href="${address}/${name}">`), `${page}: the address in link rel="canonical" has to be ${address}/${name}`);
+  check(list.includes(`<loc>${address}/${name}</loc>`), `${page} is not in sitemap.xml, so Google finds it late or never.`);
+  check(!/noindex/.test(html), `${page} hides itself from Google (noindex).`);
+  [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].forEach((m) => { try { JSON.parse(m[1]); } catch (e) { check(false, `${page}: a mistake in the facts for Google (ld+json): ${e.message}`); } });
+  [...html.matchAll(/"(https:\/\/[^"#]+\.(?:jpg|png|webp|svg|html))"/g)].map((m) => m[1]).filter((u) => u.startsWith(`${address}/`)).forEach((u) => need(page, u.slice(address.length + 1)));
+});
+[...list.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1].slice(address.length + 1) || 'index.html').forEach((f) => need('sitemap.xml', f));
 
 /* ---------- the settings, and are they the same as on the booking server? */
 const window = {};

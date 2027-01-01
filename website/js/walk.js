@@ -4,7 +4,7 @@
    body turns to glass) and the three listed parts light up. Before the table turns on, it closes. */
 MV.part(() => {
   'use strict';
-  const { $, $$, clamp, ease, calm, small, near, loop, pack, open, bitmap, free, Reel, program, pictures } = MV;
+  const { $, $$, clamp, ease, calm, small, near, loop, pack, open, bitmap, free, Reel, chip, program, pictures } = MV;
   const T = pictures.turn, W = pictures.stops, size = small ? 'S' : 'L';
   const sec = $('[data-walk]'), pin = $('.pin', sec), stage = $('[data-stage]'), c = $('[data-spin]'), x = c.getContext('2d'), stops = $$('.stop', sec), lens = $('[data-lens]'), lead = $('[data-lead]'), count = $('[data-count]'), line = $('[data-line]'), fix = $('[data-fix] b'), glow = $('[data-glow]'), nums = $('[data-nums]');
   const n = stops.length, faults = stops.map((s) => $$('.no,.re', s).length), before = (j) => faults.slice(0, j).reduce((a, b) => a + b, 0);
@@ -90,7 +90,7 @@ MV.part(() => {
     o.height = 560;
     o.setAttribute('aria-hidden', 'true');
     const gl = o.getContext('webgl', { alpha: true, antialias: false, depth: false });
-    if (!gl) return null;
+    if (!gl || !chip(gl)) return null;
     const p = program(gl, 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}', `precision highp float;uniform sampler2D A,B,F,H;uniform vec2 s,t,G,R;uniform float m,g;varying vec2 v;
 vec2 go(vec2 p,vec2 k){p=clamp(p,vec2(.004,.007),vec2(.996,.993));return (vec2(texture2D(F,(k+p)/G).r,texture2D(F,(k+p+vec2(6.,0.))/G).r)-.502)*R;}
 void main(){vec2 a=v,b=v;if(R.x>0.)for(int i=0;i<4;i++){a=v-m*go(a,s);b=v+(1.-m)*go(b,t);}vec4 c=mix(texture2D(A,a),texture2D(B,b),m);gl_FragColor=g>0.?mix(c,texture2D(H,v),g):c;}`);

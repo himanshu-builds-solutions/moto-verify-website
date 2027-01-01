@@ -1,0 +1,357 @@
+/* Moto Verify: what only the guide pages need (checklist, what is a PDI, before or after registration).
+   They load css/style.css first, so colours, buttons, the bar and the end of the page come from there. */
+
+.guide .bar { background: #fff; box-shadow: 0 1px 0 var(--line) }
+.guide section { scroll-margin-top: 20px }
+.guide .hd { margin-bottom: 40px }
+.guide main p a { color: var(--blue); font-weight: 600; text-underline-offset: 3px }
+.guide strong { color: var(--ink); font-weight: 700 }
+.after { max-width: 42em; margin-top: 30px; font-size: 19px }
+.btn.white { background: #fff; color: var(--blue); box-shadow: 0 12px 26px -8px rgba(3, 10, 30, .5) }
+.btn.clear { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38) }
+@media (hover: hover) {
+  .btn.white:hover { transform: translateY(-2px) }
+  .btn.clear:hover { background: rgba(255, 255, 255, .18) }
+}
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch }
+
+/* ================================================== the first screen: words on the left, a picture that runs out to the right */
+.first { overflow: hidden }
+.first .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 72px; align-items: center; min-height: min(640px, 100 * var(--vh) - var(--bar)); padding-block: 36px }
+.first h1 { font-size: clamp(38px, 4.6vw, 68px) }
+.first p { max-width: 29em; margin-top: 18px; color: #36435A; font-size: 20px; line-height: 1.55 }
+.photo { position: relative; align-self: stretch; min-height: 320px; margin: -36px calc(-1 * var(--edge)) -36px 0; overflow: hidden; border-radius: 0 0 0 64px; background: #DCE6F7 }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.wide .photo { background: #F4F6F8 }
+.wide .photo img { object-position: 50% 72% }
+
+/* ================================================== three short points */
+.before, .sign { padding-top: 96px }
+.before h2, .sign h2 { margin-bottom: 34px; font-size: clamp(30px, 3.1vw, 44px) }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
+.three li { display: flex; flex-direction: column; gap: 18px; padding: 24px 24px 26px; border-radius: 26px; background: var(--soft) }
+.three li:nth-child(2) { background: #FFF1CC }
+.three li:nth-child(3) { background: #DDF6E6 }
+.three .i, .no1 { width: 52px; height: 52px; padding: 13px; border-radius: 16px; background: #fff; color: var(--blue) }
+.three li:nth-child(2) > :is(.i, .no1) { color: #B45309 }
+.three li:nth-child(3) > :is(.i, .no1) { color: var(--good) }
+.no1 { display: grid; place-items: center; padding: 0; font-size: 24px; font-weight: 800; line-height: 1 }
+.three h3 { font-size: 21px }
+.three p { margin-top: 6px; color: #47546B; font-size: 17px; line-height: 1.5 }
+
+/* ================================================== the checklist: the row of parts, the chapters, and the list for the dealer */
+.rail { position: sticky; top: var(--bar); z-index: 20; margin-top: 88px; background: #fff; box-shadow: 0 1px 0 var(--line), 0 -1px 0 var(--line) }
+.rail .wrap { display: flex; gap: 6px; padding: 9px 0; overflow-x: auto; scrollbar-width: none }
+.rail .wrap::-webkit-scrollbar { display: none }
+.rail a { position: relative; display: flex; flex: none; align-items: center; gap: 8px; height: 46px; padding: 0 17px 0 13px; border-radius: 99px; color: var(--ink); font-size: 16.5px; font-weight: 650; text-decoration: none; transition: background .2s, color .2s }
+.rail a .i { width: 22px; height: 22px; color: var(--mut) }
+.rail a:hover { background: var(--bg) }
+.rail a[aria-current="true"] { background: var(--blue); color: #fff }
+.rail a[aria-current="true"] .i { color: #fff }
+.rail a[data-state]::after { content: ""; position: absolute; left: 30px; top: 8px; width: 12px; height: 12px; border: 2.5px solid #fff; border-radius: 50%; background: var(--good) }
+.rail a[data-state="no"]::after { background: #DC2626 }
+
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 0 48px; align-items: start; padding-bottom: 20px }
+.chapters { min-width: 0 }
+.guide .chap { padding-top: 64px; scroll-margin-top: 42px }
+.head { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 28px; align-items: center }
+.head img { width: 100%; height: auto; aspect-ratio: 1.62; object-fit: cover; border-radius: 24px; background: linear-gradient(180deg, #CFDBF1, #EEF3FC 44%, #DCE6F7) }
+.head h2 { font-size: clamp(30px, 3.1vw, 44px) }
+.head p { max-width: 27em; margin-top: 8px; font-size: 18.5px; line-height: 1.5 }
+.rows { margin-top: 22px; border-radius: 26px; background: #fff; box-shadow: var(--low), 0 0 0 1px var(--line) }
+.rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 22px; align-items: start; padding: 18px 20px 19px 26px; border-top: 1px solid var(--line); transition: background .25s }
+.rows li:first-child { border-top: 0; border-radius: 26px 26px 0 0 }
+.rows li:last-child { border-radius: 0 0 26px 26px }
+.rows h3 { grid-column: 1; font-size: 19px }
+.rows li > p { grid-column: 1; max-width: 36em; font-size: 17px; line-height: 1.5 }
+.rows li[data-mark="ok"] { background: #F2FBF5 }
+.rows li[data-mark="no"] { background: #FEF4F2 }
+.marks { display: flex; grid-column: 2; grid-row: 1 / 3; align-self: center; gap: 8px }
+.marks button { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: #fff; color: var(--mut); box-shadow: inset 0 0 0 1.5px var(--line2); transition: background .18s, color .18s, box-shadow .18s, transform .18s }
+.marks button:active { transform: scale(.92) }
+.marks .i { width: 26px; height: 26px }
+.marks [data-to="ok"][aria-pressed="true"] { background: #15803D; color: #fff; box-shadow: none }
+.marks [data-to="no"][aria-pressed="true"] { background: #DC2626; color: #fff; box-shadow: none }
+@media (hover: hover) {
+  .marks [data-to="ok"][aria-pressed="false"]:hover { color: var(--good); box-shadow: inset 0 0 0 1.5px var(--good) }
+  .marks [data-to="no"][aria-pressed="false"]:hover { color: #DC2626; box-shadow: inset 0 0 0 1.5px #DC2626 }
+}
+.note { grid-column: 1 / -1; width: 100%; height: 50px; margin-top: 12px; padding: 0 16px; border: 1.5px solid #F3C9C4; border-radius: 14px; background: #fff; color: var(--ink); font-size: 17px; outline: none }
+.note:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(29, 78, 216, .12) }
+.age { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px }
+.age label { color: var(--ink); font-size: 16px; font-weight: 600 }
+.age input { width: 112px; height: 48px; padding: 0 14px; border: 1.5px solid var(--line2); border-radius: 13px; background: #fff; color: var(--ink); font-size: 20px; font-weight: 700; letter-spacing: .12em; outline: none }
+.age input::placeholder { color: #94A3B8; font-weight: 500 }
+.age input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(29, 78, 216, .12) }
+.age output { flex: 1 1 15em; color: var(--ink); font-size: 16.5px; font-weight: 600; line-height: 1.4 }
+
+.mine { position: sticky; top: calc(var(--bar) + 82px); max-height: calc(100 * var(--vh) - var(--bar) - 100px); margin-top: 64px; padding: 26px 24px 22px; overflow: auto; border-radius: 28px; background: var(--grad); color: #D5DFF8; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .3) transparent }
+.mine h2 { color: #fff; font-size: 27px; line-height: 1.12 }
+.mine > p { margin-top: 12px; font-size: 17px; line-height: 1.5 }
+.mine ol { display: grid; gap: 8px; margin-top: 18px; counter-reset: fix }
+.mine li { position: relative; padding: 11px 14px 12px 46px; border-radius: 15px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 17px; font-weight: 650; line-height: 1.35; counter-increment: fix; overflow-wrap: anywhere }
+.mine li::before { content: counter(fix); position: absolute; left: 12px; top: 11px; display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; background: #FFC44D; color: #3A2200; font-size: 14px; font-weight: 800; line-height: 1 }
+.mine li small { display: block; color: #D5DFF8; font-size: 16px; font-weight: 450 }
+.mine .acts { margin-top: 18px }
+.acts { display: flex; flex-wrap: wrap; gap: 9px }
+.acts .green { flex: 1 1 100% }
+.acts .btn:not(.green) { flex: 1 }
+.mine .keep { margin-top: 18px; color: #B8C7EE; font-size: 15px; line-height: 1.45 }
+.keep button { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px }
+.mine :focus-visible, .we :focus-visible { outline-color: #FFC44D }
+/* on small screens: how many things are on the list, and the way there */
+.tofix { position: fixed; z-index: 24; left: 18px; bottom: max(14px, env(safe-area-inset-bottom)); display: none; align-items: center; gap: 10px; height: 54px; padding: 0 20px 0 9px; border-radius: 99px; background: rgba(11, 31, 77, .95); color: #fff; font-size: 17px; font-weight: 650; text-decoration: none; box-shadow: 0 14px 30px -8px rgba(15, 23, 42, .55); transition: opacity .2s, visibility .2s }
+.tofix b { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 9px; border-radius: 99px; background: #DC2626; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums }
+.tofix[data-away="true"] { opacity: 0; visibility: hidden }
+
+/* ================================================== two checks with one name */
+.two-of, .what, .ifs, .order, .letter { padding-top: 116px }
+.vs { width: 100%; border-spacing: 0; border-collapse: separate; font-size: 19px; line-height: 1.4; table-layout: fixed }
+.vs th { text-align: left }
+.vs thead :is(td, th) { padding: 20px 28px; color: var(--ink); font-size: 24px; font-weight: 800; letter-spacing: -.025em }
+.vs tbody :is(td, th) { padding: 21px 28px; border-top: 1px solid var(--line) }
+.vs tbody th { padding-left: 4px; color: var(--mut); font-weight: 600 }
+.vs :is(td, th):nth-child(2) { color: var(--mut) }
+.vs :is(td, th):last-child { color: var(--ink); font-weight: 650; background: var(--soft); border-color: #D3DEFC }
+.vs thead th:last-child { border-radius: 26px 26px 0 0; background: var(--blue); color: #fff; font-weight: 800 }
+.vs tbody tr:first-child td:last-child { border-top: 0 }
+.vs tbody tr:last-child td:last-child { border-radius: 0 0 26px 26px }
+
+/* ================================================== six parts of the car */
+.six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 18px }
+.six img { width: 100%; height: auto; aspect-ratio: 1.55; object-fit: cover; border-radius: 26px; background: linear-gradient(180deg, #CFDBF1, #EEF3FC 44%, #DCE6F7) }
+.six li > div { padding: 16px 6px 0 }
+.six p { margin-top: 3px; font-size: 17.5px }
+
+/* ================================================== coloured fields with one answer each */
+.when, .late { padding-top: 104px }
+.tint { padding: 38px 40px 42px; border-radius: 34px }
+.tint > .i { width: 58px; height: 58px; margin-bottom: 22px; padding: 14px; border-radius: 18px; background: #fff; color: var(--blue) }
+.tint h2 { font-size: clamp(28px, 2.9vw, 40px) }
+.tint p { max-width: 33em; margin-top: 12px; color: #3C4961; font-size: 18.5px }
+.tint.a { background: var(--soft) }
+.tint.b { background: #FFF1CC }
+.tint.b > .i { color: #B45309 }
+.tint.c { background: #FFF1CC }
+.tint.c p { max-width: 46em }
+
+.ifcard { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 24px; align-items: center; padding: 12px 26px 12px 12px; border-radius: 30px; background: #fff; box-shadow: var(--low), 0 0 0 1px var(--line) }
+.ifcard img { width: 100%; height: 100%; min-height: 196px; object-fit: cover; border-radius: 21px }
+.ifcard h3 { font-size: 25px }
+.ifcard p { margin-top: 6px; font-size: 17.5px; line-height: 1.5 }
+
+/* ================================================== from booking to delivery: a straight road with eight stops */
+.lane { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px 44px; align-items: start }
+.beside { position: sticky; top: calc(var(--bar) + 24px); display: grid; gap: 14px; padding-top: 8px }
+.beside .tint { padding: 26px 26px 28px; border-radius: 26px }
+.beside .tint p { margin-top: 6px; font-size: 17px; line-height: 1.5 }
+.steps { position: relative; display: grid; gap: 18px; padding: 8px 0 }
+.steps::before, .steps::after { content: ""; position: absolute; left: 45px; top: 0; bottom: 0; border-radius: 99px }
+.steps::before { width: 62px; margin-left: -31px; background: #E4EAF4 }
+.steps::after { width: 4px; margin-left: -2px; background: repeating-linear-gradient(180deg, #fff 0 18px, transparent 18px 38px) }
+.steps li { position: relative; z-index: 1; display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 0 26px; align-items: center }
+.steps .pt { grid-column: auto; grid-row: auto; width: 66px; height: 66px; color: var(--blue) }
+.steps li > div { padding: 20px 28px 22px; border-radius: 26px; background: #fff; box-shadow: var(--low), 0 0 0 1px var(--line) }
+.steps h3 { font-size: 23px }
+.steps p { margin-top: 4px; font-size: 18px; line-height: 1.5 }
+.steps .us .pt { width: 90px; height: 90px; background: var(--grad); color: #FFC44D; box-shadow: 0 0 0 8px rgba(29, 78, 216, .16) }
+.steps .us .pt .i { width: 46px; height: 46px }
+.steps .us > div { padding-block: 28px 30px; background: var(--grad); color: #D5DFF8; box-shadow: 0 26px 54px -22px rgba(29, 78, 216, .6) }
+.steps .us h3 { color: #fff; font-size: 31px; font-weight: 800; letter-spacing: -.035em }
+.guide .steps .us a { color: #FFC44D }
+.steps .us :focus-visible { outline-color: #FFC44D }
+.steps .pt.g { background: var(--good); color: #fff; box-shadow: 0 0 0 7px rgba(21, 128, 61, .16) }
+
+/* ================================================== the message for the dealer */
+.letter .pair { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 36px 72px; align-items: center }
+.letter p { margin-top: 16px; font-size: 19px }
+.bubble { padding: 14px 14px 18px; border-radius: 34px 34px 34px 10px; background: #DDF6E6 }
+.bubble textarea { display: block; width: 100%; padding: 22px 24px; border: 1.5px solid transparent; border-radius: 24px 24px 14px 14px; background: #fff; color: var(--ink); font: 500 17.5px/1.5 Inter, Roboto, "Segoe UI", sans-serif; resize: vertical; outline: none }
+.bubble textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(29, 78, 216, .12) }
+.bubble .acts { margin-top: 14px; padding: 0 4px }
+.bubble .acts .btn { flex: 1 1 auto }
+
+.from { padding-top: 104px }
+.from h2 { font-size: 27px }
+.from ul { display: grid; gap: 10px; max-width: 52em; margin-top: 16px }
+.from li { position: relative; padding-left: 24px; font-size: 17px }
+.from li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--amb) }
+.from a { color: var(--blue); text-underline-offset: 3px }
+.from p { max-width: 50em; margin-top: 16px; font-size: 16px }
+
+/* ================================================== more to read, and "let us do it" */
+.guide .ask { padding: 116px 0 0 }
+.guide .read { padding: 104px 0 0 }
+.we { padding: 104px 0 }
+.panel { position: relative; display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: 20px; align-items: center; padding: 56px 0 56px 64px; overflow: hidden; isolation: isolate; border-radius: 40px; background: var(--grad); color: #D5DFF8 }
+.panel .c1 { position: absolute; z-index: -1; right: -130px; top: -190px; width: 560px; height: 560px; border-radius: 50%; background: rgba(255, 255, 255, .07) }
+.panel h2 { color: #fff }
+.panel p { max-width: 30em; margin-top: 16px; font-size: 19px }
+.panel img { width: 106%; max-width: none; height: auto; margin: -30px 0 -34px -9% }
+
+@media (max-width: 1140px) {
+  .first .wrap { gap: 28px 44px }
+  .work { grid-template-columns: minmax(0, 1fr) 316px; gap: 0 28px }
+  .head { grid-template-columns: 180px minmax(0, 1fr); gap: 20px }
+  .panel { padding: 44px 0 44px 44px }
+  .ifcard { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 12px 20px }
+  .ifcard img { min-height: 0; aspect-ratio: 1.9 }
+  .ifcard > div { padding: 12px 10px 0 }
+  .letter .pair { gap: 30px 40px }
+  .lane { grid-template-columns: minmax(0, 1fr) }
+  .beside { position: static; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+}
+@media (max-width: 980px) {
+  .work { display: block }
+  .mine { position: static; max-height: none; margin-top: 56px; padding: 30px 28px 26px; scroll-margin-top: 42px }
+  .tofix[data-on="true"] { display: flex }
+}
+@media (max-width: 860px) {
+  .first .wrap { grid-template-columns: minmax(0, 1fr); gap: 34px; min-height: 0; padding-block: 34px 0 }
+  .photo { height: 57vw; min-height: 0; margin: 0 calc(-1 * var(--edge)); border-radius: 0 }
+  .wide .photo { height: 62vw }
+  .three { grid-template-columns: minmax(0, 1fr); gap: 10px }
+  .three li { flex-direction: row; gap: 17px; padding: 20px 20px 22px }
+  .three .i, .no1 { flex: none }
+  .pair, .letter .pair { grid-template-columns: minmax(0, 1fr) }
+  .letter .pair { gap: 26px }
+  .six { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .panel { grid-template-columns: minmax(0, 1fr); padding: 44px 40px 0 }
+  .panel img { width: calc(100% + 40px); margin: 6px -20px 0 }
+}
+@media (max-width: 760px) {
+  .guide .hd { margin-bottom: 26px }
+  .after { margin-top: 22px; font-size: 17.5px }
+  .first .wrap { gap: 26px; padding-top: 24px }
+  .first p { margin-top: 13px; font-size: 18px }
+  .first .go { flex-wrap: wrap; margin-top: 20px }
+  .first .go .btn { flex: 1 1 auto; padding: 0 16px }
+  .before, .sign { padding-top: 60px }
+  .before h2, .sign h2 { margin-bottom: 20px }
+  .three li { gap: 15px; padding: 17px 17px 19px; border-radius: 22px }
+  .three .i, .no1 { width: 46px; height: 46px; border-radius: 14px }
+  .three .i { padding: 11px }
+  .three h3 { font-size: 19.5px }
+  .three p { margin-top: 2px; font-size: 16.5px }
+
+  /* beside the car the parts stay at the top, and the bar goes */
+  .checks .bar { position: relative }
+  .rail { top: 0; margin-top: 56px }
+  .rail .wrap { width: auto; margin: 0; padding: 8px var(--side) }
+  .rail a { height: 44px; padding: 0 15px 0 11px; font-size: 16px }
+  .rail a .i { width: 21px; height: 21px }
+  .guide .chap { padding-top: 40px; scroll-margin-top: -14px }
+  .head { grid-template-columns: 104px minmax(0, 1fr); gap: 16px }
+  .head img { border-radius: 19px; aspect-ratio: 1.12 }
+  .head h2 { font-size: 28px }
+  .head p { margin-top: 4px; font-size: 16.5px; line-height: 1.42 }
+  .rows { margin-top: 16px; margin-inline: -6px; border-radius: 22px }
+  .rows li { gap: 3px 12px; align-items: center; padding: 13px 12px 15px 17px }
+  .rows li:first-child { border-radius: 22px 22px 0 0 }
+  .rows li:last-child { border-radius: 0 0 22px 22px }
+  .rows h3 { font-size: 18px }
+  .rows li > p { grid-column: 1 / -1; padding-right: 8px; font-size: 16.5px; line-height: 1.45 }
+  .marks { grid-row: 1 }
+  .marks button { width: 48px; height: 48px }
+  .mine { margin-inline: -6px; padding: 26px 18px 22px; border-radius: 26px; scroll-margin-top: -8px }
+
+  .two-of, .what, .ifs, .order, .letter { padding-top: 76px }
+  .when, .late, .from, .guide .read { padding-top: 68px }
+  .beside { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 6px }
+  .beside .tint { padding: 20px 20px 22px; border-radius: 22px }
+  .guide .ask { padding-top: 76px }
+  .vs, .vs tbody, .vs tr, .vs td, .vs th { display: block }
+  .vs thead { display: none }
+  .vs tbody tr { padding: 18px 0 20px; border-top: 1px solid var(--line) }
+  .vs tbody :is(td, th) { padding: 0; border: 0 }
+  .vs tbody th { padding-bottom: 8px; color: var(--ink); font-size: 19px; font-weight: 700; letter-spacing: -.015em }
+  .vs tbody td { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 9px 0; font-size: 17px }
+  .vs tbody td::before { content: "The dealer"; color: var(--mut); font-size: 15.5px; font-weight: 600 }
+  .vs tbody tr td:last-child { padding: 11px 14px; margin-inline: -14px; border-radius: 15px }
+  .vs tbody tr:last-child td:last-child { border-radius: 15px }
+  .vs tbody td:last-child::before { content: "You"; color: var(--blue); font-weight: 700 }
+  .six { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .six li { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: center }
+  .six img { border-radius: 19px; aspect-ratio: 1.25 }
+  .six li > div { padding: 0 }
+  .six p { font-size: 16.5px; line-height: 1.42 }
+  .tint { margin-inline: -6px; padding: 26px 22px 28px; border-radius: 28px }
+  .tint > .i { width: 50px; height: 50px; margin-bottom: 16px; padding: 12px; border-radius: 15px }
+  .tint p { font-size: 17px }
+  .ifcard { grid-template-columns: 108px minmax(0, 1fr); gap: 16px; padding: 10px 14px 10px 10px; border-radius: 25px }
+  .ifcard img { min-height: 128px; aspect-ratio: auto; border-radius: 17px }
+  .ifcard > div { padding: 4px 0 }
+  .ifcard h3 { font-size: 20px }
+  .ifcard p { margin-top: 3px; font-size: 16.5px; line-height: 1.42 }
+  .steps { gap: 13px }
+  .steps::before, .steps::after { left: 25px }
+  .steps::before { width: 40px; margin-left: -20px }
+  .steps::after { width: 3px; margin-left: -1.5px; background: repeating-linear-gradient(180deg, #fff 0 12px, transparent 12px 26px) }
+  .steps li { grid-template-columns: 50px minmax(0, 1fr); gap: 0 14px; align-items: start }
+  .steps .pt { width: 48px; height: 48px; margin: 14px 0 0 1px }
+  .steps .us .pt { width: 56px; height: 56px; margin: 18px 0 0 -3px; box-shadow: 0 0 0 5px rgba(29, 78, 216, .16) }
+  .steps .us .pt .i { width: 32px; height: 32px }
+  .steps li > div { padding: 14px 18px 17px; border-radius: 22px }
+  .steps .us > div { padding-block: 20px 23px }
+  .steps h3 { font-size: 20px }
+  .steps .us h3 { font-size: 27px }
+  .steps p { margin-top: 2px; font-size: 16.5px; line-height: 1.45 }
+  .letter p { margin-top: 10px; font-size: 17.5px }
+  .bubble { margin-inline: -8px; padding: 10px 10px 14px; border-radius: 28px 28px 28px 8px }
+  .bubble textarea { min-height: 430px; padding: 18px 17px; border-radius: 20px 20px 12px 12px; font-size: 17px }
+  .from li, .from p { font-size: 16px }
+  .we { padding: 76px 0 72px }
+  .panel { margin-inline: -8px; padding: 36px 22px 0; border-radius: 32px }
+  .panel p { margin-top: 10px; font-size: 17.5px }
+  .panel .go { margin-top: 22px }
+  .panel img { width: calc(100% + 44px); margin: 4px -22px 0 }
+}
+@media (max-width: 400px) {
+  .acts .btn { padding: 0 14px; font-size: 16px }
+  .panel .go .btn { padding: 0 8px }
+}
+@media (max-width: 340px) {
+  .head { grid-template-columns: minmax(0, 1fr) }
+  .head img { display: none }
+  .ifcard, .six li { grid-template-columns: 88px minmax(0, 1fr); gap: 12px }
+}
+
+/* without JavaScript there is nothing to mark: the list is there to read and to print */
+html:not(.js) :is(.age, .mine, .tofix, .rail, [data-print]) { display: none }
+html:not(.js) .work { display: block }
+
+/* ================================================== on paper: the checklist with two boxes to tick */
+@media print {
+  @page { margin: 12mm 12mm 10mm }
+  html, body { background: #fff }
+  .guide, .guide .pg { color: #000; font-size: 9.6pt; line-height: 1.32 }
+  .skip, .bar, .rail, .photo, .before, .sign, .ask, .read, .we, .foot, .wa, .tofix, .go, .acts, .keep, .head img, .age, .marks, .sprite, [data-none] { display: none !important }
+  .wrap { width: auto; margin: 0 }
+  .first .wrap { display: block; min-height: 0; padding: 0 }
+  .first h1 { font-size: 20pt }
+  .first p { display: none }
+  .first .say::after { content: "Car ______________________________    Chassis number ______________________________    Date ________________"; display: block; margin: 4mm 0 0; font-size: 9.6pt; white-space: pre-wrap }
+  .work { display: block; padding: 0; columns: 2; column-gap: 8mm }
+  .guide .chap { padding-top: 4mm }
+  .head { display: block; break-after: avoid }
+  .head h2 { font-size: 13pt }
+  .head p { margin: 0; font-size: 9pt }
+  .rows { margin-top: 1.5mm; border-radius: 0; box-shadow: none }
+  .rows li { display: block; position: relative; padding: 1.5mm 0 1.6mm 17mm; border-top: .3pt solid #999; border-radius: 0 !important; background: none !important; break-inside: avoid }
+  .rows h3 { font-size: 10pt; line-height: 1.25 }
+  .rows li > p { font-size: 8.6pt; line-height: 1.3 }
+  .rows li::before, .rows li::after { position: absolute; top: 2mm; display: grid; place-items: center; width: 4.6mm; height: 4.6mm; border: .8pt solid #000; border-radius: 1mm; font-size: 10pt; font-weight: 800; line-height: 1 }
+  .rows li::before { content: ""; left: 1mm }
+  .rows li::after { content: ""; left: 8mm; border-radius: 50% }
+  .rows li[data-mark="ok"]::before { content: "✓" }
+  .rows li[data-mark="no"]::after { content: "✕" }
+  .first h1::after { content: "Box: this is fine.  Circle: this has to be fixed."; display: block; margin-top: 2mm; font-size: 9.6pt; font-weight: 450; line-height: 1.3; letter-spacing: 0 }
+  .note { display: block; height: auto; margin: 1mm 0 0; padding: 0; border: 0; color: #000; font-size: 9pt }
+  .mine { position: static; max-height: none; margin: 6mm 0 0; padding: 0; overflow: visible; background: none; color: #000; break-inside: avoid }
+  .mine h2 { color: #000; font-size: 13pt }
+  .mine[data-empty="true"]::after { content: "1 __________________________________________________\A 2 __________________________________________________\A 3 __________________________________________________\A 4 __________________________________________________\A 5 __________________________________________________\A 6 __________________________________________________\A 7 __________________________________________________"; display: block; font-size: 9.6pt; line-height: 2.5; white-space: pre-line }
+  .mine ol { gap: 1mm; margin-top: 2mm }
+  .mine li { padding: 1mm 0 1mm 8mm; background: none; color: #000; font-size: 10pt }
+  .mine li::before { left: 0; top: 1mm; width: 5mm; height: 5mm; border: .6pt solid #000; background: none; color: #000; font-size: 9pt }
+  .mine li small { color: #000; font-size: 9.4pt }
+}
