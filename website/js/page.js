@@ -1,12 +1,14 @@
-/* The bar at the top, the road from the factory, the moving lists and the sample report. */
+/* The bar at the top, the road from the factory, the moving lists and the sample report.
+   Each part runs only on a page that has it. */
 MV.part(() => {
   'use strict';
-  const { $, $$, clamp, ease, calm, mouse, seen, near, loop, config } = MV;
+  const { $, $$, clamp, ease, calm, mouse, seen, near, loop, local, config } = MV;
 
   /* ================================================== the bar, its menu, and the WhatsApp button */
   const bar = $('[data-bar]'), burger = $('[data-burger]'), menu = $('#menu'), wa = $('.wa');
   if (config.whatsapp) $$('[data-wa]').forEach((a) => { a.href = `https://wa.me/${config.whatsapp}?text=${encodeURIComponent('Hello Moto Verify, I have a question.')}`; });
   $$('[data-year]').forEach((e) => { e.textContent = new Date().getFullYear(); });
+  if (local) $$('a[href^="./"]').forEach((a) => { a.setAttribute('href', a.getAttribute('href').replace('./', 'index.html')); }); // opened from a folder
 
   const drop = (on) => {
     menu.hidden = !on;
@@ -29,7 +31,7 @@ MV.part(() => {
   /** The WhatsApp button steps aside when it would cover something to tap or to read */
   const clear = () => {
     const w = wa.getBoundingClientRect(), x = (w.left + w.right) / 2, y = (w.top + w.bottom) / 2, gap = wa.offsetWidth / 2 + 8;
-    const away = `${$$('.desk, form, .go, .run, .scr, .rang, .foot').some((f) => {
+    const away = `${$$('.desk, form, .go, .run, .scr, .rang, .talk, .foot').some((f) => {
       const r = f.getBoundingClientRect();
       return r.width > 0 && r.left < x + gap && r.right > x - gap && r.top < y + gap && r.bottom > y - gap;
     })}`;
@@ -45,7 +47,7 @@ MV.part(() => {
   clear();
 
   /* ================================================== the road from the factory */
-  (() => {
+  if ($('[data-road]')) (() => {
     const box = $('[data-road]'), car = $('[data-mover]'), L = $$('[data-stop]', box), P = ['.r0', '.r1', '.r2'].map((q) => $(q, box));
     const N = 400; // the road is cut into so many steps
     let T = [], Y = [], len = 0, now = 0;
@@ -81,42 +83,45 @@ MV.part(() => {
   })();
 
   /* ================================================== two lists that go round, with as many copies as the screen needs */
-  const belt = $('[data-belt]'), hold = $('[data-hold]');
-  near(belt, '1500px 0px', (is) => { if (is) $$('img', belt).forEach((i) => { i.loading = 'eager'; }); }); // moving pictures can't wait until they are seen
-  near(belt, '100px 0px', (is) => { belt.dataset.far = !is; }); // what nobody sees stands still
-  if (calm) $$('.row', belt).forEach((row, i) => { // they stand still and can be pushed sideways, also with the keyboard
-    row.tabIndex = 0;
-    row.setAttribute('role', 'region');
-    row.setAttribute('aria-label', `Things we keep finding, list ${i + 1}`);
-  });
-  else {
-    $$('.row', belt).forEach((row, i) => {
-      const ul = $('ul', row);
-      const set = () => {
-        $$('ul + ul', row).forEach((x) => x.remove());
-        const w = ul.offsetWidth + 14;
-        for (let n = Math.ceil(innerWidth / w); n > 0; n -= 1) { const c = ul.cloneNode(true); c.setAttribute('aria-hidden', 'true'); row.append(c); }
-        row.style.setProperty('--w', `${-w}px`);
-        row.style.setProperty('--t', `${w / (i ? 30 : 38)}s`);
-        row.dataset.roll = 'true';
-      };
-      set();
-      let wide = innerWidth;
-      addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; set(); } });
-      if (document.fonts) document.fonts.ready.then(set);
+  if ($('[data-belt]')) (() => {
+    const belt = $('[data-belt]'), hold = $('[data-hold]');
+    near(belt, '1500px 0px', (is) => { if (is) $$('img', belt).forEach((i) => { i.loading = 'eager'; }); }); // moving pictures can't wait until they are seen
+    near(belt, '100px 0px', (is) => { belt.dataset.far = !is; }); // what nobody sees stands still
+    if (calm) $$('.row', belt).forEach((row, i) => { // they stand still and can be pushed sideways, also with the keyboard
+      row.tabIndex = 0;
+      row.setAttribute('role', 'region');
+      row.setAttribute('aria-label', `Things we keep finding, list ${i + 1}`);
     });
-    const stop = () => {
-      const on = belt.dataset.stop !== 'true';
-      belt.dataset.stop = on;
-      hold.dataset.stop = on;
-      hold.setAttribute('aria-label', on ? 'Let the lists move again' : 'Stop the moving lists');
-    };
-    hold.addEventListener('click', stop);
-    belt.addEventListener('click', stop);
-  }
+    else {
+      $$('.row', belt).forEach((row, i) => {
+        const ul = $('ul', row);
+        const set = () => {
+          $$('ul + ul', row).forEach((x) => x.remove());
+          const w = ul.offsetWidth + 14;
+          for (let n = Math.ceil(innerWidth / w); n > 0; n -= 1) { const c = ul.cloneNode(true); c.setAttribute('aria-hidden', 'true'); row.append(c); }
+          row.style.setProperty('--w', `${-w}px`);
+          row.style.setProperty('--t', `${w / (i ? 30 : 38)}s`);
+          row.dataset.roll = 'true';
+        };
+        set();
+        let wide = innerWidth;
+        addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; set(); } });
+        if (document.fonts) document.fonts.ready.then(set);
+      });
+      const stop = () => {
+        const on = belt.dataset.stop !== 'true';
+        belt.dataset.stop = on;
+        hold.dataset.stop = on;
+        hold.setAttribute('aria-label', on ? 'Let the lists move again' : 'Stop the moving lists');
+      };
+      hold.addEventListener('click', stop);
+      belt.addEventListener('click', stop);
+    }
+  })();
 
   /* ================================================== the sample report */
-  const scr = $('.scr'), score = $('.score b'), phone = $('.phone');
+  if (!$('.scr')) return;
+  const scr = $('.scr'), score = $('.score b'), phone = $('.phone'), points = Number(score.textContent);
   const run = (ms, say, then) => { // says 0..1 for so many milliseconds; "false" stops it
     let t0 = 0;
     const step = (t) => {
@@ -134,7 +139,7 @@ MV.part(() => {
     score.textContent = '0.0';
     seen(scr, 0.45, () => {
       scr.dataset.live = 'true';
-      run(1700, (k) => { score.textContent = (9.8 * (1 - (1 - k) ** 3)).toFixed(1); }, () => setTimeout(() => {
+      run(1700, (k) => { score.textContent = (points * (1 - (1 - k) ** 3)).toFixed(1); }, () => setTimeout(() => {
         const far = scr.scrollHeight - scr.clientHeight, roll = (a, b) => (k) => { if (hands) return false; scr.scrollTop = a + (b - a) * ease(k); return true; };
         run(6500, roll(0, far), () => setTimeout(() => run(1600, roll(far, 0)), 1500));
       }, 900));

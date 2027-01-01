@@ -1,6 +1,11 @@
 # Moto Verify website
 
-The website of Moto Verify: a careful check of your brand-new car at the showroom, before you take it home. In Delhi, Gurgaon, Faridabad, Noida, Greater Noida and Ghaziabad.
+The website of Moto Verify, for two services in Delhi, Gurgaon, Faridabad, Noida, Greater Noida and Ghaziabad:
+
+- **Brand-new car:** a careful check at the showroom, before you take it home (PDI).
+- **Used car:** an inspection where the car stands, and a report that helps to sell it.
+
+Customers ask for a quote and get it on WhatsApp. No price stands on the website or in this project.
 
 It is plain HTML, CSS and JavaScript, without a framework and without a build step.
 
@@ -20,7 +25,7 @@ npm start
 
 ## Check it
 
-You need Google Chrome too. The tests look through the files, visit every page as a phone and as a laptop, use the checklist, and book a check with a pretended booking server.
+You need Google Chrome too. The tests look through the files, visit every page as a phone and as a laptop, use the checklist, and ask for quotes for a new and for a used car with a pretended booking server.
 
 ```bash
 npm install

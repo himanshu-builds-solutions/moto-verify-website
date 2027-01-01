@@ -1,27 +1,38 @@
-/* The booking form, the price under the satin, and "Call me back". */
+/* The form that asks for a quote, and "Call me back". Both pages use it: a brand-new car or a used one.
+   No price stands on the website: the quote goes to the customer on WhatsApp. */
 MV.part(() => {
   'use strict';
   const { $, $$, clamp, calm, mouse, config, chip, program } = MV;
-  if (!config.standardPrice || !config.whatsapp) throw new Error('config.js is missing or has a mistake in it');
-  const CARS = window.MV_CARS || {};
-  const FIRST = ['Maruti Suzuki', 'Hyundai', 'Tata', 'Mahindra', 'Kia', 'Toyota', 'Honda', 'MG', 'Volkswagen', 'Skoda', 'Renault', 'Nissan', 'BMW', 'Mercedes-Benz', 'Audi', 'Volvo'].filter((b) => CARS[b]);
-  const BRANDS = [...FIRST, ...Object.keys(CARS).filter((b) => !FIRST.includes(b)).sort()];
+  if (!config.whatsapp) throw new Error('config.js is missing or has a mistake in it');
+  const NEW = window.MV_CARS || {}, OLD = window.MV_CARS_USED || {}; // OLD: brands and models that one can only buy used
+  const FIRST = ['Maruti Suzuki', 'Hyundai', 'Tata', 'Mahindra', 'Kia', 'Toyota', 'Honda', 'MG', 'Volkswagen', 'Skoda', 'Renault', 'Nissan', 'Ford', 'BMW', 'Mercedes-Benz', 'Audi', 'Volvo'];
   const BODY = { H: 'Hatchback', S: 'Sedan', U: 'SUV' };
 
   const form = $('[data-book]'), callForm = $('[data-call]');
-  const fresh = { brand: '', model: '', type: '', city: '', day: '', time: 'Morning', step: 0, ref: '' };
-  const S = { ...fresh, call: 'Soon' };
+  const fresh = { brand: '', model: '', type: '', city: '', there: '', soon: '', day: '', time: 'Morning', sell: '', step: 0, ref: '' };
+  const S = { ...fresh, service: form.dataset.service === 'used' ? 'used' : 'new', call: 'Soon' };
+  const used = () => S.service === 'used';
+  const waiting = () => !used() && S.there === 'no'; // the new car has not reached the showroom yet
   let open = ''; // the list that is open: 'brand', 'model' or none
   let keys = false; // is the visitor using the keyboard?
-  let shown = 0; // the price on the pass
+  let shown = false; // has the satin been lifted?
 
-  /* ================================================== price
-     The server works out the price in the same way, so nobody can send a made-up one. */
-  const ALSO = { 'Mercedes-Benz': ['mercede', 'merc', 'benz'] };
-  const plain = (s) => ` ${String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}`;
-  const premium = (car) => (config.premiumBrands || []).some((b) => [plain(b).trim(), ...(ALSO[b] || [])].some((w) => plain(car).includes(` ${w}`)));
-  const priceNow = () => (S.brand && S.model && S.type ? (premium(`${S.brand} ${S.model}`) ? config.premiumPrice : config.standardPrice) : 0);
-  const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+  /** Brands and models of this kind of car. For a used car the older ones come along. */
+  const models = (b) => ({ ...NEW[b], ...(used() ? OLD[b] : {}) });
+  const brands = () => { const all = Object.keys(used() ? { ...NEW, ...OLD } : NEW), top = FIRST.filter((b) => all.includes(b)); return [...top, ...all.filter((b) => !top.includes(b)).sort()]; };
+
+  /* ================================================== year and kilometres of a used car */
+  const year = form.elements.year, km = form.elements.km;
+  for (let y = new Date().getFullYear(); y >= 1990; y -= 1) year.add(new Option(y, y));
+  const driven = () => Number(km.value.replace(/\D/g, '')) || 0;
+  const withComma = (n) => n.toLocaleString('en-IN');
+  year.addEventListener('change', () => { say(''); draw(); });
+  km.addEventListener('input', () => { // 45000 becomes 45,000 while it is being typed
+    const end = km.value.length - km.selectionEnd, n = driven();
+    km.value = n ? withComma(Math.min(n, 999999)) : '';
+    try { km.setSelectionRange(km.value.length - end, km.value.length - end); } catch (e) { /* nothing is marked */ }
+    draw();
+  });
 
   /* ================================================== days, always as it is in India */
   const TODAY = config.today || {};
@@ -64,81 +75,81 @@ MV.part(() => {
       if (e.tagName === 'DD' && text !== '–') { e.dataset.new = 'false'; void e.offsetWidth; e.dataset.new = 'true'; }
     });
   }
-  const sum = () => `${S.brand} ${S.model} in ${S.city}, ${words(S.day, 'long')}, in the ${S.time.toLowerCase()}.`;
+  const car = () => `${S.brand} ${S.model}`.trim();
+  const when = () => (waiting() ? 'when the car has arrived' : `${words(S.day, 'long')}, in the ${S.time.toLowerCase()}`);
+  const sum = () => `${car()}${used() ? ` from ${year.value}` : ''} in ${S.city}, ${when()}.`;
 
   function draw() {
-    const done = S.step === 3, booked = done && !!S.ref;
+    const done = S.step === 3, sent = done && !!S.ref;
     if (S.day === iso(0) && over(S.time)) S.time = TIMES.find((t) => !over(t)) || S.time;
+    $$('[data-for]', form).forEach((e) => { e.hidden = e.dataset.for !== S.service; });
+    $$('[data-when]', form).forEach((e) => { e.hidden = !used() && S.there !== 'yes'; });
+    $('[data-soon]').hidden = !waiting();
+    $('[data-yes]').hidden = S.sell !== 'help';
     put('brand', S.brand || 'Choose the brand');
     put('model', S.model || 'Choose the model');
-    put('step', booked ? 'Done' : done ? 'Almost done' : `Step ${S.step + 1} of 3`);
-    put('passBrand', S.brand || 'Your new car');
+    put('place', used() ? 'Where is the car?' : 'Showroom or yard');
+    put('placeMore', used() ? 'area or street' : 'if you know it');
+    form.elements.place.placeholder = used() ? 'For example Sector 62' : 'Name or area';
+    put('step', sent ? 'Done' : done ? 'Almost done' : `Step ${S.step + 1} of 3`);
+    put('passBrand', S.brand || (used() ? 'Your used car' : 'Your new car'));
     put('passModel', S.model || (S.brand ? 'Which model?' : 'Not chosen yet'));
-    put('passType', S.type || '–');
+    put('passWhat', used() ? 'Year and km' : 'Body');
+    put('passType', (used() ? [year.value, driven() && `${withComma(driven())} km`].filter(Boolean).join(', ') : S.type) || '–');
     put('passCity', S.city || '–');
-    put('passDay', words(S.day, 'short') || '–');
-    put('passTime', S.step > 0 && S.day ? S.time : '–');
+    put('passDay', waiting() ? 'When it arrives' : words(S.day, 'short') || '–');
+    put('passTime', S.step > 0 && S.day && !waiting() ? S.time : '–');
     if (done) {
+      const to = spaced(mobile(form.elements.mobile.value));
       put('sum', sum());
-      $('[data-tick]', form).dataset.wait = !booked;
-      put('doneHead', booked ? 'Your check is booked.' : 'One last tap');
-      put('doneNext', booked ? 'We\'ll call you to confirm the showroom.' : 'Your booking is written and ready. Send it to us on WhatsApp, and we\'ll call you to confirm.');
-      put('doneSend', booked ? 'Send a copy on WhatsApp' : 'Send on WhatsApp');
+      $('[data-tick]', form).dataset.wait = !sent;
+      put('doneHead', sent ? 'We have your request.' : 'One last tap');
+      put('doneNext', sent ? `We'll send your quote on WhatsApp to ${to}${config.answer ? `, ${config.answer}` : ''}.` : 'Your request is written and ready. Send it to us on WhatsApp, and your quote comes back in the same chat.');
+      put('doneSend', sent ? 'Open our chat on WhatsApp' : 'Send on WhatsApp');
       put('ref', S.ref);
-      $('[data-ref]').hidden = !booked;
-      $('[data-send]').href = whatsapp(booked ? `Hello Moto Verify, this is my booking ${S.ref}.` : 'Hello Moto Verify, I would like to book this check.', booking());
-      $('[data-send]').className = `btn big ${booked ? 'two' : 'green'}`;
-      $('[data-again]').hidden = !booked;
-      $('[data-change]').hidden = booked;
+      $('[data-ref]').hidden = !sent;
+      $('[data-send]').href = whatsapp(sent ? `Hello Moto Verify, this is my request ${S.ref}. Please send me a quote.` : 'Hello Moto Verify, please send me a quote.', request());
+      $('[data-send]').className = `btn big ${sent ? 'two' : 'green'}`;
+      $('[data-again]').hidden = !sent;
+      $('[data-change]').hidden = sent;
+      put('quoteHead', sent ? 'We are writing your quote' : 'Your quote comes on WhatsApp');
+      put('quoteText', sent ? `It comes to ${to}` : 'As soon as you have sent your request');
+    } else {
+      put('quoteHead', 'Your quote comes on WhatsApp');
+      put('quoteText', S.model ? `For your ${car()}` : '');
     }
-    const usual = BODY[(CARS[S.brand] || {})[S.model]];
     $$('[data-to]').forEach((b) => {
       const i = b.dataset.to.indexOf(':'), k = b.dataset.to.slice(0, i), v = b.dataset.to.slice(i + 1), is = S[k] === v;
       b.dataset.on = is;
       b.setAttribute('aria-pressed', is);
-      if (k === 'type') b.dataset.hint = !S.type && usual === v; // the usual body of this model gets a blue line
       if (k === 'time') b.disabled = S.day === iso(0) && over(v);
     });
     $$('.step', form).forEach((e) => { e.hidden = Number(e.dataset.step) !== S.step; });
     ['brand', 'model'].forEach((k) => { $('.pick', field(k)).dataset.set = !!S[k]; });
-    const had = [S.brand, S.model, S.type, S.city, S.day, S.step > 1, booked].filter(Boolean).length;
-    $('[data-prog]').style.width = `${Math.max(6, (had / 7) * 100)}%`;
-    $('[data-badge]').hidden = !booked;
-    lift(priceNow());
+    year.parentElement.dataset.set = !!year.value;
+    const need = [S.brand, S.model, used() ? year.value : S.type, S.city, waiting() ? S.soon : S.day, S.step > 1, sent];
+    $('[data-prog]').style.width = `${Math.max(6, (need.filter(Boolean).length / need.length) * 100)}%`;
+    $('[data-badge]').hidden = !sent;
+    lift(!!S.model);
     if (MV.clear) MV.clear();
   }
 
-  /* ---------- the satin on the price */
+  /* ---------- the satin on the card at the side */
   let later = 0;
-  function lift(price) { // it goes up when the price is known, and comes down for the next car
-    if (price === shown) return;
-    const cover = $('[data-cover]'), from = shown, card = $('.cost');
-    shown = price;
+  function lift(known) { // it goes up when the car is known, and comes down for the next one
+    if (known === shown) return;
+    const cover = $('[data-cover]'), card = $('[data-quote]');
+    shown = known;
     clearTimeout(later);
-    $('[data-said]').textContent = price ? `Final price ${rupees(price)}` : '';
-    if (!price) { cover.style.cssText = ''; cover.dataset.up = 'false'; card.dataset.known = 'false'; return; }
-    const desk = $('.desk'), pause = see(desk.offsetHeight < innerHeight - 96 ? desk : card) ? 520 : 60;
+    $('[data-said]').textContent = known ? 'Your quote comes on WhatsApp.' : '';
+    if (!known) { cover.style.cssText = ''; cover.dataset.up = 'false'; card.dataset.known = 'false'; return; }
     later = setTimeout(() => {
       card.dataset.known = 'true';
       let real = false;
-      try { real = !from && whip(cover); } catch (e) { /* this browser can't draw the cloth: the cover slides away instead */ }
+      try { real = whip(cover); } catch (e) { /* this browser can't draw the cloth: the cover slides away instead */ }
       if (real) cover.style.cssText = 'visibility:hidden;transition:none';
       cover.dataset.up = 'true';
-      count(price, from);
-    }, from || calm ? 0 : pause);
-  }
-  function count(price, from) {
-    const b = $('[data-price]');
-    if (calm) { b.textContent = rupees(price); return; }
-    const t0 = performance.now() + (from ? 0 : 200);
-    const step = (t) => {
-      if (shown !== price) return;
-      const k = clamp((t - t0) / 900);
-      b.textContent = rupees(from + (price - from) * (1 - (1 - k) ** 3));
-      if (k < 1) requestAnimationFrame(step);
-    };
-    b.textContent = rupees(from);
-    requestAnimationFrame(step);
+    }, calm ? 0 : 120);
   }
 
   /** The satin is pulled away by its ribbon, like a cloth and not like a card */
@@ -262,7 +273,7 @@ gl_FragColor=vec4(texture2D(T,v).rgb*mix(1.,.62,back)*(.34+.66*d)+vec3(.50,.66,1
   }
   function fill(k, q = '') {
     const typed = q.replace(/\s+/g, ' ').trim(), f = flat(typed);
-    const all = k === 'brand' ? BRANDS : Object.keys(CARS[S.brand] || {});
+    const all = k === 'brand' ? brands() : Object.keys(models(S.brand));
     const rank = (x) => (flat(x) === f ? 0 : flat(x).startsWith(f) ? 1 : 2);
     const hits = f ? all.filter((x) => flat(x).includes(f)).sort((a, b) => rank(a) - rank(b)) : typed ? [] : all;
     const rows = hits.map((x) => line(x, x));
@@ -299,12 +310,12 @@ gl_FragColor=vec4(texture2D(T,v).rgb*mix(1.,.62,back)*(.34+.66*d)+vec3(.50,.66,1
       i.focus();
       return;
     }
-    Object.assign(S, k === 'brand' ? { brand: v, model: '' } : { model: v }, { type: '' });
+    Object.assign(S, k === 'brand' ? { brand: v, model: '', type: '' } : { model: v, type: BODY[models(S.brand)[v]] || '' }); // the usual body of this model is chosen at once
     shut();
     say('');
     draw();
     if (k === 'brand') menu('model');
-    else if (keys) ($('[data-to^="type:"][data-hint="true"]') || $('[data-to^="type:"]')).focus();
+    else if (keys) ($('[data-to^="type:"][data-on="true"]') || $('[data-to^="type:"]')).focus();
   }
 
   /* ================================================== small helpers */
@@ -361,15 +372,24 @@ gl_FragColor=vec4(texture2D(T,v).rgb*mix(1.,.62,back)*(.34+.66*d)+vec3(.50,.66,1
     }
   }
   const whatsapp = (first, lines) => `https://wa.me/${config.whatsapp}?text=${encodeURIComponent([first, ...lines].join('\n'))}`;
-  const booking = () => { // the booking in words, for WhatsApp
-    const f = form.elements, place = f.place.value.trim();
-    return [`Car: ${S.brand} ${S.model}, ${S.type}`, `City: ${S.city}`, place && `Showroom: ${place}`, `Day: ${words(S.day, 'long')}, ${S.time.toLowerCase()}`, `Name: ${f.name.value.trim()}`, `Mobile: ${spaced(mobile(f.mobile.value))}`, `Price: ${rupees(priceNow())}`].filter(Boolean);
+  const request = () => { // the request in words, for WhatsApp
+    const f = form.elements, place = f.place.value.replace(/\s+/g, ' ').trim();
+    return [
+      used() ? 'For: my used car, because I want to sell it' : 'For: a brand-new car (PDI)',
+      `Car: ${car()}, ${S.type}${used() ? `, ${year.value}${driven() ? `, ${withComma(driven())} km` : ''}` : ''}`,
+      `City: ${S.city}`,
+      place && `${used() ? 'Place' : 'Showroom'}: ${place}`,
+      waiting() ? `Day: the car isn't there yet (${S.soon === 'I don\'t know' ? 'I don\'t know when it comes' : S.soon.toLowerCase()})` : `Day: ${words(S.day, 'long')}, ${S.time.toLowerCase()}`,
+      used() && `Selling: ${S.sell === 'help' ? 'please help me. You may show my car, the report and its photos to buyers' : 'I\'ll sell it myself'}`,
+      `Name: ${f.name.value.replace(/\s+/g, ' ').trim()}`,
+      `Mobile: ${spaced(mobile(f.mobile.value))}`,
+    ].filter(Boolean);
   };
   const busy = (f, on) => { // while something is being sent nothing can be tapped twice
     const b = $('[type="submit"]', f), s = $('span', b);
     if (on) { b.dataset.was = s.textContent; s.textContent = 'Sending…'; } else if (b.dataset.was) { s.textContent = b.dataset.was; delete b.dataset.was; }
     b.setAttribute('aria-busy', on);
-    $$('button, input', f).forEach((x) => { if (on) { if (!x.disabled) { x.disabled = true; x.dataset.held = ''; } } else if ('held' in x.dataset) { x.disabled = false; delete x.dataset.held; } });
+    $$('button, input, select', f).forEach((x) => { if (on) { if (!x.disabled) { x.disabled = true; x.dataset.held = ''; } } else if ('held' in x.dataset) { x.disabled = false; delete x.dataset.held; } });
     f.dataset.busy = on;
   };
 
@@ -378,9 +398,12 @@ gl_FragColor=vec4(texture2D(T,v).rgb*mix(1.,.62,back)*(.34+.66*d)+vec3(.50,.66,1
       if (!S.brand) return say('Choose the brand of the car.', $('.pick', field('brand')));
       if (!S.model) return say('Choose the model of the car.', $('.pick', field('model')));
       if (!S.type) return say('Choose the body type.', $('[data-to^="type:"]'));
+      if (used() && !year.value) return say('Choose the year of the car.', year);
       return go(1);
     }
     if (!S.city) return say('Choose the city where the car is.', $('[data-to^="city:"]'));
+    if (!used() && !S.there) return say('Is the car at the showroom already? Choose yes or not yet.', $('[data-to^="there:"]'));
+    if (waiting()) return S.soon ? go(2) : say('Choose when the car should arrive.', $('[data-to^="soon:"]'));
     days(); // the page may have been open since yesterday
     draw();
     if (!S.day) return date.value && !other.hidden ? say('Choose a day from today up to six months ahead.', date) : say('Choose the day of the check.', other.hidden ? $('button', row) : date);
@@ -389,11 +412,17 @@ gl_FragColor=vec4(texture2D(T,v).rgb*mix(1.,.62,back)*(.34+.66*d)+vec3(.50,.66,1
   async function book() {
     const f = form.elements, name = f.name.value.replace(/\s+/g, ' ').trim();
     if (name.length < 2) return say('Write your name.', f.name);
-    if (!mobile(f.mobile.value)) return say('Write your 10-digit mobile number.', f.mobile);
-    if (S.day < iso(0)) { go(1); return say('Choose the day of the check.', $('button', row)); }
+    if (!mobile(f.mobile.value)) return say('Write your 10-digit WhatsApp number.', f.mobile);
+    if (used() && !S.sell) return say('Choose how you want to sell the car.', $('[data-to^="sell:"]'));
+    if (used() && S.sell === 'help' && !f.show.checked) return say('To help you, we have to show your car to buyers. Tick the box, or choose "I\'ll sell it myself".', f.show);
+    if (!waiting() && S.day < iso(0)) { go(1); return say('Choose the day of the check.', $('button', row)); }
     say('');
     busy(form, true);
-    const a = await save({ kind: 'booking', name, mobile: mobile(f.mobile.value), make: S.brand, model: S.model, car_type: S.type, city: S.city, area: f.place.value.trim() || null, preferred_date: S.day, preferred_time: S.time, topic: f.topic.value });
+    const a = await save({
+      kind: 'booking', service: S.service, name, mobile: mobile(f.mobile.value), make: S.brand, model: S.model, car_type: S.type, city: S.city, area: f.place.value.trim() || null,
+      car_there: used() ? null : S.there === 'yes', arrives: waiting() ? S.soon : null, preferred_date: waiting() ? null : S.day, preferred_time: waiting() ? null : S.time,
+      year: used() ? Number(year.value) : null, km: (used() && driven()) || null, sell_help: used() ? S.sell === 'help' : null, may_show: used() ? S.sell === 'help' && f.show.checked : null, topic: f.topic.value,
+    });
     busy(form, false);
     if (a && a.error) return say(a.error, f.mobile);
     S.ref = a ? a.ref : '';
@@ -405,7 +434,7 @@ gl_FragColor=vec4(texture2D(T,v).rgb*mix(1.,.62,back)*(.34+.66*d)+vec3(.50,.66,1
     if (!m) return say('Write your 10-digit mobile number.', f.mobile, callForm);
     say('', null, callForm);
     busy(callForm, true);
-    const a = await save({ kind: 'callback', mobile: m, call_time: when, make: S.model ? S.brand : null, model: S.model || null, car_type: S.type || null, topic: f.topic.value });
+    const a = await save({ kind: 'callback', service: S.service, mobile: m, call_time: when, make: S.model ? S.brand : null, model: S.model || null, car_type: S.type || null, topic: f.topic.value });
     busy(callForm, false);
     if (a && a.error) return say(a.error, f.mobile, callForm);
     const box = $('[data-rang]'), soon = S.call === 'Soon' ? 'soon' : `in the ${S.call.toLowerCase()}`;
@@ -438,6 +467,8 @@ gl_FragColor=vec4(texture2D(T,v).rgb*mix(1.,.62,back)*(.34+.66*d)+vec3(.50,.66,1
     if (t.closest('[data-back]')) { go(S.step - 1); return; }
     if (t.closest('[data-again]')) { Object.assign(S, fresh); form.reset(); other.hidden = true; go(0); return; }
     if (t.closest('[data-callagain]')) { $('[data-rang]').hidden = true; callForm.hidden = false; callForm.elements.mobile.focus(); return; }
+    const wish = t.closest('[data-pick]'); // a link that leads to the form and chooses something there
+    if (wish) { const [k, v] = wish.dataset.pick.split(':'); S[k] = v; draw(); return; }
     const b = t.closest('[data-to]');
     if (!b || b.disabled) return;
     const i = b.dataset.to.indexOf(':'), k = b.dataset.to.slice(0, i), v = b.dataset.to.slice(i + 1);
@@ -481,7 +512,7 @@ gl_FragColor=vec4(texture2D(T,v).rgb*mix(1.,.62,back)*(.34+.66*d)+vec3(.50,.66,1
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.step < 3) { days(); draw(); } });
 
-  /* ================================================== ribbon pieces when the booking is done */
+  /* ================================================== ribbon pieces when the request is on its way */
   function party() {
     if (calm) return;
     const c = document.createElement('canvas'), x = c.getContext('2d'), d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, box = $('.desk').getBoundingClientRect();

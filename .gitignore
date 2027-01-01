@@ -7,6 +7,10 @@
 Thumbs.db
 desktop.ini
 
+# Second copies that iCloud or Finder makes by itself, for example "page 2.js"
+* [2-9].*
+* [2-9]
+
 # Settings of your own editor
 .vscode/
 .idea/
