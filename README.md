@@ -20,7 +20,7 @@ npm start
 
 ## Check it
 
-You need Google Chrome too. The tests look through the files, visit the page as a phone and as a laptop, and book a check with a pretended booking server.
+You need Google Chrome too. The tests look through the files, visit every page as a phone and as a laptop, use the checklist, and book a check with a pretended booking server.
 
 ```bash
 npm install

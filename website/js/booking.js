@@ -1,7 +1,7 @@
 /* The booking form, the price under the satin, and "Call me back". */
 MV.part(() => {
   'use strict';
-  const { $, $$, clamp, calm, mouse, config, program } = MV;
+  const { $, $$, clamp, calm, mouse, config, chip, program } = MV;
   if (!config.standardPrice || !config.whatsapp) throw new Error('config.js is missing or has a mistake in it');
   const CARS = window.MV_CARS || {};
   const FIRST = ['Maruti Suzuki', 'Hyundai', 'Tata', 'Mahindra', 'Kia', 'Toyota', 'Honda', 'MG', 'Volkswagen', 'Skoda', 'Renault', 'Nissan', 'BMW', 'Mercedes-Benz', 'Audi', 'Volvo'].filter((b) => CARS[b]);
@@ -148,7 +148,7 @@ MV.part(() => {
     const b = cover.getBoundingClientRect(), k = desk.getBoundingClientRect();
     if (b.bottom < 0 || b.top > innerHeight || !b.width) return false;
     const c = document.createElement('canvas'), gl = c.getContext('webgl', { alpha: true, antialias: true });
-    if (!gl) return false;
+    if (!gl || !chip(gl)) return false;
     const side = Math.min(110, Math.max(10, b.left - 4)), up = Math.max(60, b.top) + 160, W = b.width + side * 2, H = up + b.height + 150, d = Math.min(2, devicePixelRatio || 1);
     c.className = 'cloth';
     c.setAttribute('aria-hidden', 'true');
