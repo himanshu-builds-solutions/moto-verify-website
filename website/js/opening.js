@@ -5,7 +5,7 @@
    leaves new ones behind. */
 MV.part(() => {
   'use strict';
-  const { $, $$, clamp, ease, calm, mouse, small, near, loop, pack, bitmap, open, free, Reel, program, pictures } = MV;
+  const { $, $$, clamp, ease, calm, mouse, small, near, loop, pack, bitmap, open, free, Reel, chip, program, pictures } = MV;
   const sec = $('[data-gift]'), scene = $('[data-scene]'), film = $('[data-film]'), lamp = $('[data-light]'), one = $('[data-one]'), two = $('[data-two]'), pull = $('[data-pull]'), mark = $('[data-mark]'), bare = $('.bare', scene), views = $$('.view', scene);
   const M = pictures.film, L = pictures.light, x = film.getContext('2d');
 
@@ -26,14 +26,26 @@ MV.part(() => {
   const n = M.n, A = 0.012, Z = 0.76; // the satin moves between these two parts of the way
   scene.dataset.now = 'cover';
   let ready = !bare.decode; // the picture of the open car has to be ready before the cover moves
-  if (!ready) bare.decode().catch(() => {}).then(() => { ready = true; });
+  const wrapt = $('.wrapt', scene), laid = () => { scene.dataset.laid = 'true'; }; // once the covered car is there, the open one may lie ready right behind it
+  if (!ready) {
+    (wrapt.decode ? wrapt.decode() : Promise.resolve()).then(laid, () => {});
+    bare.decode().catch(() => {}).then(() => { ready = true; });
+  }
 
   /* ================================================== the words */
-  const cut = (el) => {
-    const l = el.textContent.trim().split(/\s+/);
-    el.textContent = '';
-    l.forEach((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w; el.append(s); if (i < l.length - 1) el.append(' '); });
-  };
+  const cut = (el) => [...el.childNodes].forEach((q) => { // every word becomes a box of its own
+    if (q.nodeType === 1) { cut(q); return; }
+    const all = document.createDocumentFragment();
+    q.textContent.split(/(\s+)/).forEach((w) => {
+      if (!w) return;
+      if (/^\s/.test(w)) { all.append(' '); return; }
+      const s = document.createElement('span');
+      s.className = 'w';
+      s.textContent = w;
+      all.append(s);
+    });
+    q.replaceWith(all);
+  });
   if (!mouse.matches) $('[data-look]').textContent = 'There is one scratch on this car. Slide a finger across it to move the light, and find it.';
   [one, two].forEach((b) => $$('h1,h2,p:not(.got)', b).forEach(cut));
   const parts = (el) => $$('.w,.btn,.chips3 li', el).map((e) => ({ e, at: 0, k: -1, tap: e.className !== 'w' })), U1 = parts(one), U2 = parts(two);
@@ -91,7 +103,7 @@ MV.part(() => {
   const lamps = 11, REST = L.rest, FIND = L.find;
   const lit = (() => {
     const gl = lamp.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
-    if (!gl) return null;
+    if (!gl || !chip(gl)) return null; // the still pictures stay
     const N = 13, p = program(gl, '#version 300 es\nin vec2 a;out vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}', `#version 300 es
 precision highp float;precision highp sampler2DArray;
 uniform sampler2DArray T;uniform sampler2D D;uniform vec3 R;uniform vec2 U;uniform float W[${N}];uniform float M[${N}];in vec2 v;out vec4 o;

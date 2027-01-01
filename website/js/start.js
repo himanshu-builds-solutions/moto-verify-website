@@ -201,6 +201,13 @@ window.MV = (() => {
     wake() { if (this.shut) { this.shut = false; this.fill(); } }
   }
 
+  /** Is there a real graphics chip? Without one the computer has to do its work, and every picture would hold up the page. */
+  const chip = (gl) => {
+    let name = String(gl.getParameter(gl.RENDERER) || '');
+    if (/^webkit/i.test(name)) { const more = gl.getExtension('WEBGL_debug_renderer_info'); if (more) name = String(gl.getParameter(more.UNMASKED_RENDERER_WEBGL) || ''); }
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  };
+
   /** a shader program, or null when the graphics chip can't do it */
   const program = (gl, v, f) => {
     const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -216,5 +223,5 @@ window.MV = (() => {
     try { run(); MV.parts += 1; } catch (e) { console.error(e); }
   };
 
-  return { $, $$, clamp, ease, calm, mouse, seen, near, loop, local, small, ready, pack, image, open, bitmap, free, Reel, program, part, parts: 0, config: window.MV_CONFIG || {}, pictures: window.MV_PICTURES || {} };
+  return { $, $$, clamp, ease, calm, mouse, seen, near, loop, local, small, ready, pack, image, open, bitmap, free, Reel, chip, program, part, parts: 0, config: window.MV_CONFIG || {}, pictures: window.MV_PICTURES || {} };
 })();

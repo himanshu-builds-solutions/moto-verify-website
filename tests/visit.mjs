@@ -3,7 +3,8 @@
 //   node tests/visit.mjs [folder]          (npm test does it for you; it needs Google Chrome)
 //
 // It scrolls through the whole page, books a check, asks for a call back, tries it with the booking server
-// switched off, and opens the menu, the privacy page and the "not found" page. No real booking is sent.
+// switched off, uses the checklist, and opens the menu, the guides, the privacy page and the "not found" page.
+// No real booking is sent.
 import { chromium } from 'playwright-core';
 import { fileURLToPath } from 'node:url';
 import { serve } from '../tools/serve.mjs';
@@ -17,9 +18,11 @@ const check = (ok, message) => { done += 1; if (!ok) { wrong.push(message); cons
 const chrome = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
 const browser = await chromium.launch({ ...chrome, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }).catch((e) => { console.log(`Google Chrome could not be started: ${e.message.split('\n')[0]}`); process.exit(1); });
 
-/** Opens the page. booking: how the pretended booking server answers, "ok" or "off" */
-const visit = async (name, view, booking = 'ok') => {
+/** Opens the page. booking: how the pretended booking server answers, "ok" or "off".
+    chip: pretend that this computer has a graphics chip. Without one the page shows still pictures, so both ways get tried. */
+const visit = async (name, view, booking = 'ok', chip = false) => {
   const context = await browser.newContext({ locale: 'en-IN', timezoneId: 'Asia/Calcutta', ...view }), page = await context.newPage(), sent = [];
+  if (chip) await page.addInitScript(() => [WebGLRenderingContext, WebGL2RenderingContext].forEach((g) => { const ask = g.prototype.getParameter; g.prototype.getParameter = function get(what) { return what === 7937 || what === 37446 ? 'a graphics chip' : ask.call(this, what); }; }));
   page.setDefaultTimeout(20000);
   page.on('pageerror', (e) => check(false, `${name}: the page has an error: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/server responded|ERR_FAILED|GL Driver/.test(m.text())) check(false, `${name}: ${m.text().slice(0, 200)}`); });
@@ -40,7 +43,7 @@ const text = (page, q) => page.locator(q).first().innerText();
 const cut = (page) => page.evaluate(() => {
   if (document.documentElement.scrollWidth > innerWidth) return ['the whole page'];
   return [...document.querySelectorAll('section, footer, .wrap, h1, h2, h3, p, li, a, button, input')].filter((e) => {
-    if (e.closest('.belt, [data-two], [aria-hidden="true"], [hidden], .scr, .sr, .drop')) return false; // these may
+    if (e.closest('.belt, .rail, [data-two], [aria-hidden="true"], [hidden], .scr, .sr, .drop')) return false; // these may
     const r = e.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && (r.left < -1 || r.right > innerWidth + 1);
   }).slice(0, 3).map((e) => `${e.className || e.tagName.toLowerCase()} "${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"`);
@@ -63,7 +66,7 @@ const choose = async ({ page, tap }, brand, body = 'SUV') => {
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, LAPTOP = { viewport: { width: 1366, height: 768 } };
 for (const [name, view] of [['phone', PHONE], ['laptop', LAPTOP]]) {
   console.log(name);
-  const v = await visit(name, view), { page, tap, sent } = v, rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
+  const v = await visit(name, view, 'ok', name === 'phone'), { page, tap, sent } = v, rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
   const [low, high] = await page.evaluate(() => [window.MV_CONFIG.standardPrice, window.MV_CONFIG.premiumPrice]);
   check(await page.evaluate(() => window.MV.parts) === 4, `${name}: one of the four scripts stopped`);
 
@@ -108,6 +111,27 @@ for (const [name, view] of [['phone', PHONE], ['laptop', LAPTOP]]) {
   await page.goto(`${url}privacy.html`);
   check(/privacy/i.test(await text(page, 'h1')), `${name}: the privacy page`);
   await fits(page, `${name}, privacy page`);
+
+  // the guides, each one from the top to the bottom
+  for (const guide of ['new-car-pdi-checklist', 'pdi-before-registration', 'what-is-pdi']) {
+    await page.goto(`${url}${guide}.html`);
+    await page.waitForFunction(() => window.MV && window.MV.parts === 1).catch(() => check(false, `${name}: the script of ${guide} stopped`));
+    for (let i = 0; i <= 12; i += 1) { await page.evaluate((k) => scrollTo({ top: document.documentElement.scrollHeight * k, behavior: 'instant' }), i / 12); await page.waitForTimeout(80); }
+    await fits(page, `${name}, ${guide}`);
+    check(await page.evaluate(() => [...document.images].every((i) => !i.complete || i.naturalWidth || !i.currentSrc)), `${name}: a picture on ${guide} is broken`);
+  }
+
+  // the checklist: something fine, something to fix with a note, and the list for the dealer
+  await page.goto(`${url}new-car-pdi-checklist.html`);
+  await tap('[data-key="chassis"] [data-to="ok"]');
+  await tap('[data-key="paint"] [data-to="no"]');
+  await page.locator('[data-key="paint"] .note').fill('Left rear door');
+  const share = decodeURIComponent(await page.locator('[data-share]').getAttribute('href'));
+  check(/1\. Paint: Left rear door/.test(share) && !/Chassis/.test(share), `${name}: the list for the dealer is wrong: ${share.slice(0, 200)}`);
+  await page.reload();
+  check(await page.locator('[data-key="paint"] .note').inputValue() === 'Left rear door', `${name}: the checklist forgets the marks`);
+  await page.goto(`${url}pdi-before-registration.html`);
+  check(/PDI/.test(decodeURIComponent(await page.locator('[data-send-text]').getAttribute('href'))), `${name}: the message for the dealer is empty`);
   const r = await page.goto(`${url}not-here/at-all`);
   check(r.status() === 404 && /isn.t here/i.test(await text(page, 'h1')), `${name}: the page for wrong addresses`);
   await v.close();
@@ -136,6 +160,7 @@ for (const [name, view] of [['phone', PHONE], ['laptop', LAPTOP]]) {
 for (const [w, h] of [[320, 640], [360, 780], [768, 1024], [1024, 768], [1920, 1080]]) {
   const v = await visit(`${w} x ${h}`, { viewport: { width: w, height: h } });
   await fits(v.page, `${w} x ${h}`);
+  for (const guide of ['new-car-pdi-checklist', 'pdi-before-registration', 'what-is-pdi']) { await v.page.goto(`${url}${guide}.html`); await fits(v.page, `${w} x ${h}, ${guide}`); }
   await v.close();
 }
 

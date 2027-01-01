@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-IN">
+<html lang="en-IN" data-parts="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,27 +7,39 @@
 <meta name="description" content="Which details Moto Verify keeps when you book a check or ask for a call, why, and how to have them deleted.">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="color-scheme" content="only light">
-<!--ADDRESS-->
 <link rel="canonical" href="https://motoverify.in/privacy.html">
 <meta property="og:url" content="https://motoverify.in/privacy.html">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/guide.css">
+<script src="js/first.js"></script>
+<script src="config.js" defer></script>
+<script src="js/guide.js" defer></script>
 </head>
-<body>
+<body class="guide">
 <svg class="sprite" aria-hidden="true">
-
+<symbol id="i-call" viewBox="0 0 960 960"><path d="M798 848Q672 848 549 793Q425 738 324 637Q222 535 167 412Q112 288 112 162Q112 140 126 126Q140 112 162 112H324Q343 112 357 123Q371 135 374 153L400 288Q403 308 399 321Q395 335 384 345L286 441Q305 475 331 508Q357 541 389 572Q419 601 451 626Q482 651 517 671L612 576Q624 565 641 560Q658 555 676 558L807 585Q826 591 837 604Q848 617 848 635V798Q848 820 834 834Q820 848 798 848ZM242 356 308 292Q308 292 308 292Q308 292 308 292L292 203Q292 203 292 203Q292 203 292 203H204Q204 203 204 203Q204 203 204 203Q209 242 218 281Q226 319 242 356ZM601 715Q639 732 678 741Q717 751 757 755Q757 755 757 755Q757 755 757 755V668Q757 668 757 668Q757 668 757 668L668 649Q668 649 668 649Q668 649 668 649ZM242 356Q242 356 242 356Q242 356 242 356Q242 356 242 356Q242 356 242 356Q242 356 242 356Q242 356 242 356Q242 356 242 356Q242 356 242 356ZM601 715Q601 715 601 715Q601 715 601 715Q601 715 601 715Q601 715 601 715Q601 715 601 715Q601 715 601 715Q601 715 601 715Q601 715 601 715Z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 960 960"><path d="M232 728 149 811Q128 832 100 820Q72 808 72 778V163Q72 125 98 98Q125 72 163 72H797Q835 72 862 98Q888 125 888 163V637Q888 675 862 702Q835 728 797 728ZM198 637H797Q797 637 797 637Q797 637 797 637V163Q797 163 797 163Q797 163 797 163H163Q163 163 163 163Q163 163 163 163V671ZM163 637V163Q163 163 163 163Q163 163 163 163Q163 163 163 163Q163 163 163 163V637Q163 637 163 637Q163 637 163 637ZM280 560H520Q537 560 548 548Q560 537 560 520Q560 503 548 492Q537 480 520 480H280Q263 480 252 492Q240 503 240 520Q240 537 252 548Q263 560 280 560ZM280 440H680Q697 440 708 428Q720 417 720 400Q720 383 708 372Q697 360 680 360H280Q263 360 252 372Q240 383 240 400Q240 417 252 428Q263 440 280 440ZM280 320H680Q697 320 708 308Q720 297 720 280Q720 263 708 252Q697 240 680 240H280Q263 240 252 252Q240 263 240 280Q240 297 252 308Q263 320 280 320Z"/></symbol>
+<symbol id="i-close" viewBox="0 0 960 960"><path d="M480 544 288 736Q275 749 256 749Q237 749 224 736Q211 723 211 704Q211 685 224 672L416 480L224 288Q211 275 211 256Q211 237 224 224Q237 211 256 211Q275 211 288 224L480 416L672 224Q685 211 704 211Q723 211 736 224Q749 237 749 256Q749 275 736 288L544 480L736 672Q749 685 749 704Q749 723 736 736Q723 749 704 749Q685 749 672 736Z"/></symbol>
+<symbol id="i-menu" viewBox="0 -960 960 960"><path d="M148.09-231.15q-14.43 0-24.25-9.87t-9.82-24.49q0-14.62 9.82-24.32 9.82-9.69 24.25-9.69h663.82q14.43 0 24.37 9.87 9.94 9.87 9.94 24.49t-9.94 24.31q-9.94 9.7-24.37 9.7H148.09Zm0-214.78q-14.43 0-24.25-9.88-9.82-9.87-9.82-24.37 0-14.49 9.82-24.19 9.82-9.7 24.25-9.7h663.82q14.43 0 24.37 9.88 9.94 9.87 9.94 24.37 0 14.49-9.94 24.19-9.94 9.7-24.37 9.7H148.09Zm0-214.55q-14.43 0-24.25-9.87t-9.82-24.49q0-14.62 9.82-24.31 9.82-9.7 24.25-9.7h663.82q14.43 0 24.37 9.87 9.94 9.87 9.94 24.49t-9.94 24.32q-9.94 9.69-24.37 9.69H148.09Z"/></symbol>
 </svg>
 <div class="pg">
-<header class="bar">
+<a class="skip" href="#main">Skip to the text</a>
+
+<header class="bar" data-bar>
 <div class="wrap">
-<a class="logo" href="index.html" aria-label="Moto Verify, to the start page"><img src="img/logo.svg" alt="" width="211" height="49"></a>
-<a class="btn one" style="margin-left:auto" href="index.html#book"><span>See your price</span></a>
+<a class="logo" href="./" aria-label="Moto Verify, to the start page"><img src="img/logo.svg" alt="" width="211" height="49"></a>
+<nav class="links" aria-label="Main"><a href="./#check">Services</a><a href="./#why">Why a check</a><a href="./#report">The report</a><a href="./#ask">Questions</a></nav>
+<a class="btn two" href="./#call"><svg class="i" aria-hidden="true"><use href="#i-call"/></svg><span>Call me back</span></a>
+<a class="btn one" href="./#book"><span>See your price</span></a>
+<button type="button" class="burger" data-burger aria-controls="menu" aria-expanded="false" aria-label="Open the menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
 </div>
+<nav class="drop" id="menu" aria-label="Menu" hidden><a href="./#check">Services</a><a href="./#why">Why a check</a><a href="./#report">The report</a><a href="./#ask">Questions</a><a class="btn two big" href="./#call"><svg class="i" aria-hidden="true"><use href="#i-call"/></svg><span>Call me back</span></a></nav>
 </header>
 
-<main class="wrap">
+<main id="main" class="wrap">
 <div class="doc">
 <h1>Privacy</h1>
 <p>Moto Verify asks for as little as it can. This page says what we keep, why, and how you can have it deleted.</p>
@@ -50,19 +62,23 @@
 
 <h2>Cookies</h2>
 <p>None. This website doesn't use cookies, trackers or advertising. The company that hosts it may keep short technical records of visits, as with every website.</p>
+<p>If you use our checklist, your marks and notes stay in the browser on your own phone or computer. They are not sent to us. “Start again” below the list deletes them.</p>
 
 <h2>Your choice</h2>
 <p>You can ask us at any time to show, correct or delete your details, or to stop using them. Send a <a href="https://wa.me/918750001785" target="_blank" rel="noopener">WhatsApp message to 87500 01785</a>. If our answer doesn't satisfy you, you can complain to the Data Protection Board of India.</p>
 
-<p><small>Last changed in December 2026</small></p>
+<p><small>Last changed in January 2027</small></p>
 </div>
 </main>
 
 <footer class="foot"><div class="wrap">
-<div><img src="img/logo-light.svg" alt="Moto Verify" width="211" height="49"><p>Inspect. Assure. Drive safe.</p></div>
-<div><h3>Moto Verify</h3><a href="index.html#check">Services</a><a href="index.html#report">The report</a><a href="index.html#ask">Questions</a></div>
-<div><h3>Talk to us</h3><a href="https://wa.me/918750001785" target="_blank" rel="noopener">WhatsApp</a><a href="index.html#call">Call me back</a></div>
+<div><img src="img/logo-light.svg" alt="Moto Verify" width="211" height="49" loading="lazy"><p>Inspect. Assure. Drive safe.</p></div>
+<div><h3>Moto Verify</h3><a href="./#check">Services</a><a href="./#report">The report</a><a href="./#ask">Questions</a></div>
+<div><h3>Guides</h3><a href="new-car-pdi-checklist.html">New-car PDI checklist</a><a href="what-is-pdi.html">What is a PDI?</a><a href="pdi-before-registration.html">Before or after registration?</a></div>
+<div><h3>Talk to us</h3><a data-wa href="https://wa.me/918750001785" target="_blank" rel="noopener">WhatsApp</a><a href="./#call">Call me back</a><a href="privacy.html">Privacy</a></div>
+<p class="last">© <span data-year>2027</span> Moto Verify. Car: <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">“Luxury SUV” by vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, changed by us.</p>
 </div></footer>
+<aside aria-label="WhatsApp"><a class="wa" data-wa href="https://wa.me/918750001785" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></a></aside>
 </div>
 </body>
 </html>
